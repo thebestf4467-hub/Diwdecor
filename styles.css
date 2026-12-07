@@ -213,3 +213,47 @@ body.admin-open { overflow: hidden !important; touch-action: none; }
   .philosophy h2{font-size:51px;width:86%;}
   .philosophy-copy{margin-top:88px;}
 }
+.philosophy:before{display:none!important;background-image:none!important}
+#md-global-palm{
+  position:fixed;
+  z-index:1;
+  left:0;
+  bottom:0;
+  width:min(72vw,900px);
+  height:82svh;
+  max-height:900px;
+  pointer-events:none;
+  overflow:hidden;
+  opacity:.78;
+  isolation:isolate;
+}
+#md-global-palm img{
+  position:absolute;
+  left:0;
+  bottom:0;
+  display:block;
+  height:100%;
+  width:auto;
+  max-width:none;
+  object-fit:contain;
+  object-position:left bottom;
+  filter:drop-shadow(12px 14px 20px rgba(20,16,9,.16));
+  transform:none!important;
+  animation:none!important;
+  will-change:auto;
+}
+main>section>*:not(.hero-image):not(.hero-shade):not(.statement-image):not(.statement-overlay){
+  position:relative;
+  z-index:2;
+}
+.hero-image,.hero-shade,.statement-image,.statement-overlay{z-index:0}
+.site-header,.mobile-menu,.page-progress,.admin-panel,.admin-backdrop{z-index:100!important}
+@media(max-width:900px){
+  #md-global-palm{width:78vw;height:66svh;max-height:720px;opacity:.68}
+}
+@media(max-width:420px){
+  #md-global-palm{width:82vw;height:58svh;opacity:.62}
+}
+@media(prefers-reduced-motion:reduce){
+  #md-global-palm img{animation:none!important;transform:none!important}
+}
