@@ -5,7 +5,7 @@
   const DB_URL = "https://diwd-a7709-default-rtdb.firebaseio.com";
   const WORKS_PATH = "/md_latest_works";
   // غيّر هذه العبارة قبل النشر. هذه بوابة واجهة فقط وليست بديلاً عن صلاحيات Firebase.
-  const ADMIN_PASSWORD = "1999";
+  const ADMIN_PASSWORD = "1999@";
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
