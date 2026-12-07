@@ -14,7 +14,7 @@
 <body>
 <div class="page-progress" aria-hidden="true"><span></span></div>
 <header class="site-header" id="top">
-  <a class="brand" href="#top" aria-label="MD Studio home">
+  <a class="brand" href="#top" aria-label="MD Studio home" id="brandAdminTrigger">
     <span class="brand-copy"><b>MOHAMMAD<br>AL-BAAJ</b><small>INTERIOR · EXTERIOR</small></span>
     <span class="brand-mark"><i></i>MD</span>
   </a>
@@ -59,11 +59,7 @@
   <div class="work-filters" role="group" aria-label="تصفية المشاريع">
     <button class="filter active" data-filter="all">الكل</button><button class="filter" data-filter="interior">داخلي</button><button class="filter" data-filter="exterior">خارجي</button><button class="filter" data-filter="wood">MDF & WOOD</button>
   </div>
-  <div class="project-grid" id="projectGrid">
-    <article class="project-card large" data-category="interior"><img src="assets/hero-interior.png" alt="تصميم غرفة معيشة فاخرة"><div class="project-caption"><span>01 — INTERIOR</span><h3>دفء التفاصيل</h3><b class="arrow-icon" aria-hidden="true"></b></div></article>
-    <article class="project-card" data-category="wood"><img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1100&q=85" alt="تفاصيل خشبية داخلية"><div class="project-caption"><span>02 — MDF & WOOD</span><h3>لغة الخشب</h3><b class="arrow-icon" aria-hidden="true"></b></div></article>
-    <article class="project-card" data-category="exterior"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1100&q=85" alt="واجهة معمارية حديثة"><div class="project-caption"><span>03 — EXTERIOR</span><h3>حضور معماري</h3><b class="arrow-icon" aria-hidden="true"></b></div></article>
-  </div>
+  <div class="project-grid" id="projectGrid" aria-live="polite"></div>
   <div class="work-note"><span>MORE THAN A LOOK. A WAY OF LIVING.</span><span>MD STUDIO © 2026</span></div>
 </section>
 
@@ -88,9 +84,33 @@
   <div class="section-kicker light"><span>LET'S CREATE</span><i></i><small>04 / YOUR PROJECT</small></div>
   <h2>مساحتك<br><em>تستحق حكاية.</em></h2>
   <p>لنتحدث عن فكرتك ونحوّلها إلى مساحة تحمل هويتك.</p>
-  <a class="gold-button" href="https://wa.me/" target="_blank" rel="noopener">ابدأ محادثة <span>↗</span></a>
+  <a class="gold-button" href="https://wa.me/" target="_blank" rel="noopener">ابدأ محادثة <span class="arrow-icon" aria-hidden="true"></span></a>
   <footer><span>MOHAMMAD AL-BAAJ · MD STUDIO</span><span>INTERIOR · EXTERIOR · IRAQ</span><a href="#top">BACK TO TOP <span class="up-line" aria-hidden="true"></span></a></footer>
 </section>
 </main>
+
+<div class="admin-entry" id="adminEntry" aria-live="polite"></div>
+<div class="admin-panel" id="adminPanel" aria-hidden="true">
+  <div class="admin-panel-head">
+    <div><span class="admin-kicker">MD STUDIO / CONTROL ROOM</span><h2>إدارة آخر الأعمال</h2></div>
+    <button class="admin-close" id="adminClose" aria-label="إغلاق">×</button>
+  </div>
+  <p class="admin-intro">أضف مشاريعك، عدّل بياناتها، أو احذف الأعمال التي لم تعد تريد عرضها.</p>
+  <form id="workForm" class="admin-form">
+    <input type="hidden" id="workId">
+    <label>عنوان المشروع<input id="workTitle" required maxlength="70" placeholder="مثال: دفء التفاصيل"></label>
+    <label>التصنيف<select id="workCategory"><option value="interior">تصميم داخلي</option><option value="exterior">واجهات خارجية</option><option value="wood">MDF وأعمال خشبية</option></select></label>
+    <label>وصف مختصر<textarea id="workDescription" rows="2" maxlength="220" placeholder="تفاصيل مختصرة عن المشروع"></textarea></label>
+    <label>صورة المشروع<input id="workImage" type="file" accept="image/*"></label>
+    <label>أو رابط الصورة<input id="workImageUrl" type="url" placeholder="https://..."></label>
+    <div class="admin-preview" id="adminPreview">معاينة الصورة</div>
+    <div class="admin-actions"><button type="submit" class="admin-save" id="workSave">حفظ المشروع</button><button type="button" class="admin-reset" id="workReset">تفريغ الحقول</button></div>
+  </form>
+  <div class="admin-list-head"><h3>المشاريع الحالية</h3><span id="adminCount">0</span></div>
+  <div id="adminWorksList" class="admin-works-list"></div>
+  <p class="admin-footnote">ملاحظة: حفظ المشاريع يتم عبر Firebase Realtime Database. يجب تأمين صلاحيات الكتابة قبل نشر الموقع للعامة.</p>
+</div>
+<div class="admin-backdrop" id="adminBackdrop"></div>
 <script src="app.js"></script>
+
 </body></html>
