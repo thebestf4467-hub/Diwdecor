@@ -103,7 +103,7 @@
     if (logoTapCount >= 3) {
       logoTapCount = 0;
       const pass = window.prompt("MD STUDIO — كلمة مرور الإدارة");
-      if (pass === ADMIN_PASSWORD && ADMIN_PASSWORD !== "1999") {
+      if (pass === ADMIN_PASSWORD) {
         adminEnabled = true;
         openAdminPanel();
       } else {
