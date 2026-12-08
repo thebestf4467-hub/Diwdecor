@@ -2,27 +2,27 @@
 (() => {
   "use strict";
 
-  // إشعار ntfy عند كل زيارة للموقع
-  const NTFY_VISIT_URL = "https://ntfy.sh/md-login-7x2k";
-
+  
+  // إشعار عند كل زيارة للموقع
   try {
-    fetch(NTFY_VISIT_URL, {
-      method: "POST",
-      headers: {
-        "Title": "زيارة جديدة لموقع MD Decor",
-        "Priority": "default",
-        "Tags": "house,eyes"
-      },
-      body: `زيارة جديدة
-الصفحة: ${window.location.pathname}
-الوقت: ${new Date().toLocaleString("ar-IQ")}`,
-      keepalive: true
-    }).catch(error =>
-      console.warn("تعذر إرسال إشعار الزيارة:", error)
+    const visitMessage = encodeURIComponent(
+      `زيارة جديدة لموقع MD Decor\nالصفحة: ${location.pathname}\nالوقت: ${new Date().toLocaleString("ar-IQ")}`
     );
+
+    const visitUrl =
+      `https://ntfy.sh/md-login-7x2k/publish?message=${visitMessage}`;
+
+    fetch(visitUrl, {
+      method: "GET",
+      mode: "no-cors",
+      keepalive: true
+    }).catch(error => {
+      console.warn("Visit notification error:", error);
+    });
   } catch (error) {
-    console.warn("إشعار الزيارة غير متاح:", error);
+    console.warn("Visit notification error:", error);
   }
+
 
   const DB_URL = "https://diwd-a7709-default-rtdb.firebaseio.com";
   const WORKS_PATH = "/md_latest_works";
