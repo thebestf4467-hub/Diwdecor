@@ -2,13 +2,35 @@
 (() => {
   "use strict";
 
+  // إشعار ntfy عند كل زيارة للموقع
+  const NTFY_VISIT_URL = "https://ntfy.sh/md-login-7x2k";
+
+  try {
+    fetch(NTFY_VISIT_URL, {
+      method: "POST",
+      headers: {
+        "Title": "زيارة جديدة لموقع MD Decor",
+        "Priority": "default",
+        "Tags": "house,eyes"
+      },
+      body: `زيارة جديدة
+الصفحة: ${window.location.pathname}
+الوقت: ${new Date().toLocaleString("ar-IQ")}`,
+      keepalive: true
+    }).catch(error =>
+      console.warn("تعذر إرسال إشعار الزيارة:", error)
+    );
+  } catch (error) {
+    console.warn("إشعار الزيارة غير متاح:", error);
+  }
+
   const DB_URL = "https://diwd-a7709-default-rtdb.firebaseio.com";
   const WORKS_PATH = "/md_latest_works";
-  // غيّر هذه العبارة قبل النشر. هذه بوابة واجهة فقط وليست بديلاً عن صلاحيات Firebase.
   const ADMIN_PASSWORD = "1999@";
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
   const header = $(".site-header");
   const progress = $(".page-progress span");
   const menuBtn = $(".menu-toggle");
@@ -24,40 +46,6 @@
   let logoTapCount = 0;
   let logoTapTimer = null;
   let adminEnabled = false;
-
-  // =============================================
-  // إشعار زيارة الموقع عبر Firebase Function + ntfy
-  // إشعار واحد لكل جلسة تبويب
-  // =============================================
-
-  const VISIT_FUNCTION_URL =
-    "https://us-central1-diwd-a7709.cloudfunctions.net/notifyWebsiteVisit";
-
-  try {
-    if (!sessionStorage.getItem("md_visit_sent")) {
-      fetch(VISIT_FUNCTION_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          page: window.location.pathname
-        }),
-        keepalive: true
-      })
-        .then(response => {
-          if (!response.ok) {
-            throw new Error(`Visit notification HTTP ${response.status}`);
-          }
-          sessionStorage.setItem("md_visit_sent", "1");
-        })
-        .catch(error => {
-          console.warn("Visit notification could not be sent:", error);
-        });
-    }
-  } catch (error) {
-    console.warn("Visit notification unavailable:", error);
-  }
 
   if (panel) {
     panel.classList.remove("open");
@@ -108,9 +96,7 @@
   function updateScroll() {
     const y = window.scrollY || 0;
 
-    if (header) {
-      header.classList.toggle("scrolled", y > 40);
-    }
+    if (header) header.classList.toggle("scrolled", y > 40);
 
     const max =
       document.documentElement.scrollHeight - window.innerHeight;
@@ -121,10 +107,7 @@
     }
   }
 
-  window.addEventListener("scroll", updateScroll, {
-    passive: true
-  });
-
+  window.addEventListener("scroll", updateScroll, { passive: true });
   updateScroll();
 
   if (menuBtn && mobileMenu) {
@@ -147,23 +130,19 @@
   });
 
   if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
+    const observer = new IntersectionObserver(
+      entries => entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add("visible");
           observer.unobserve(entry.target);
         }
-      });
-    }, {
-      threshold: .12
-    });
+      }),
+      { threshold: .12 }
+    );
 
     $$(".reveal").forEach(el => observer.observe(el));
-
   } else {
-    $$(".reveal").forEach(el => {
-      el.classList.add("visible");
-    });
+    $$(".reveal").forEach(el => el.classList.add("visible"));
   }
 
   function openAdminPanel() {
@@ -185,26 +164,20 @@
   backdrop?.addEventListener("click", closeAdminPanel);
 
   document.addEventListener("keydown", event => {
-    if (
-      event.key === "Escape" &&
-      panel?.classList.contains("open")
-    ) {
+    if (event.key === "Escape" && panel?.classList.contains("open")) {
       closeAdminPanel();
     }
   });
 
   $("#brandAdminTrigger")?.addEventListener("click", event => {
     event.preventDefault();
-
     logoTapCount++;
     clearTimeout(logoTapTimer);
 
     if (logoTapCount >= 3) {
       logoTapCount = 0;
 
-      const pass = window.prompt(
-        "MD STUDIO — كلمة مرور الإدارة"
-      );
+      const pass = window.prompt("MD STUDIO — كلمة مرور الإدارة");
 
       if (pass === ADMIN_PASSWORD) {
         adminEnabled = true;
@@ -214,7 +187,6 @@
           "تعذر الدخول. تحقق من كلمة المرور وإعدادها في app.js."
         );
       }
-
     } else {
       logoTapTimer = setTimeout(() => {
         logoTapCount = 0;
@@ -247,8 +219,8 @@
   }
 
   function renderWorks(filter = "all") {
-    const visible = works.filter(item =>
-      filter === "all" || item.category === filter
+    const visible = works.filter(
+      item => filter === "all" || item.category === filter
     );
 
     grid.innerHTML = "";
@@ -314,13 +286,11 @@
             (a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999)
           )
         : sampleWorks;
-
     } catch (error) {
       console.warn(
         "Latest works could not be loaded; showing project placeholders.",
         error
       );
-
       works = sampleWorks;
     }
 
@@ -329,9 +299,9 @@
 
   $$(".filter").forEach(button => {
     button.addEventListener("click", () => {
-      $$(".filter").forEach(item => {
-        item.classList.remove("active");
-      });
+      $$(".filter").forEach(item =>
+        item.classList.remove("active")
+      );
 
       button.classList.add("active");
       renderWorks(button.dataset.filter);
@@ -350,7 +320,6 @@
 
   imageInput?.addEventListener("change", async () => {
     const file = imageInput.files?.[0];
-
     if (!file) return;
 
     try {
@@ -358,7 +327,6 @@
 
       $("#adminPreview").innerHTML =
         `<img src="${selectedImageData}" alt="معاينة">`;
-
     } catch {
       alert("تعذرت قراءة الصورة.");
     }
@@ -387,7 +355,6 @@
 
         image.onload = () => {
           const scale = Math.min(1, maxWidth / image.width);
-
           const canvas = document.createElement("canvas");
 
           canvas.width = Math.round(image.width * scale);
@@ -426,7 +393,6 @@
 
     const id = $("#workId").value;
     const old = works.find(item => item.id === id);
-
     const title = $("#workTitle").value.trim();
     const category = $("#workCategory").value;
     const description = $("#workDescription").value.trim();
@@ -452,41 +418,26 @@
     };
 
     const button = $("#workSave");
-
     button.disabled = true;
     button.textContent = "جارٍ الحفظ...";
 
     try {
       if (id && !id.startsWith("sample-")) {
-        await dbRequest(
-          `${WORKS_PATH}/${id}`,
-          "PUT",
-          record
-        );
-
+        await dbRequest(`${WORKS_PATH}/${id}`, "PUT", record);
       } else {
-        const created = await dbRequest(
-          WORKS_PATH,
-          "POST",
-          record
-        );
-
+        const created = await dbRequest(WORKS_PATH, "POST", record);
         record.id = created.name;
       }
 
       await loadWorks();
       renderAdminList();
       resetForm();
-
       alert("تم حفظ المشروع.");
-
     } catch (error) {
       alert(
         "لم يتم الحفظ. تحقق من اتصال Firebase وقواعد Realtime Database."
       );
-
       console.error(error);
-
     } finally {
       button.disabled = false;
       button.textContent = "حفظ المشروع";
@@ -536,14 +487,10 @@
         $("#workDescription").value = item.description || "";
 
         $("#workImageUrl").value =
-          item.image?.startsWith("data:")
-            ? ""
-            : (item.image || "");
+          item.image?.startsWith("data:") ? "" : (item.image || "");
 
         selectedImageData =
-          item.image?.startsWith("data:")
-            ? item.image
-            : "";
+          item.image?.startsWith("data:") ? item.image : "";
 
         $("#adminPreview").innerHTML =
           `<img src="${imageUrl(item.image)}" alt="معاينة">`;
@@ -561,14 +508,9 @@
         if (!confirm(`حذف مشروع «${item.title}»؟`)) return;
 
         try {
-          await dbRequest(
-            `${WORKS_PATH}/${item.id}`,
-            "DELETE"
-          );
-
+          await dbRequest(`${WORKS_PATH}/${item.id}`, "DELETE");
           await loadWorks();
           renderAdminList();
-
         } catch (error) {
           alert("تعذر حذف المشروع. تحقق من قواعد Firebase.");
         }
@@ -580,5 +522,4 @@
   }
 
   loadWorks();
-
 })();
