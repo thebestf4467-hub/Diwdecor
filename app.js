@@ -18,25 +18,87 @@
   const backdrop = $("#adminBackdrop");
   const form = $("#workForm");
   const imageInput = $("#workImage");
+
   let works = [];
   let selectedImageData = "";
   let logoTapCount = 0;
   let logoTapTimer = null;
   let adminEnabled = false;
 
+  // =============================================
+  // إشعار زيارة الموقع عبر Firebase Function + ntfy
+  // إشعار واحد لكل جلسة تبويب
+  // =============================================
+
+  const VISIT_FUNCTION_URL =
+    "https://us-central1-diwd-a7709.cloudfunctions.net/notifyWebsiteVisit";
+
+  try {
+    if (!sessionStorage.getItem("md_visit_sent")) {
+      fetch(VISIT_FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          page: window.location.pathname
+        }),
+        keepalive: true
+      })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`Visit notification HTTP ${response.status}`);
+          }
+          sessionStorage.setItem("md_visit_sent", "1");
+        })
+        .catch(error => {
+          console.warn("Visit notification could not be sent:", error);
+        });
+    }
+  } catch (error) {
+    console.warn("Visit notification unavailable:", error);
+  }
+
   if (panel) {
     panel.classList.remove("open");
     panel.setAttribute("aria-hidden", "true");
   }
+
   if (backdrop) backdrop.classList.remove("open");
 
   const sampleWorks = [
-    { id:"sample-01", title:"دفء التفاصيل", category:"interior", description:"مساحة معيشة بتفاصيل هادئة وخامات دافئة.", image:"p01.webp", code:"01 — INTERIOR", sample:true },
-    { id:"sample-02", title:"لغة الخشب", category:"wood", description:"تفاصيل خشبية وتنفيذ حسب الطلب.", image:"in01.webp", code:"02 — MDF & WOOD", sample:true },
-    { id:"sample-03", title:"حضور معماري", category:"exterior", description:"واجهة معاصرة بتوازن بين الكتلة والضوء.", image:"p02.webp", code:"03 — EXTERIOR", sample:true }
+    {
+      id: "sample-01",
+      title: "دفء التفاصيل",
+      category: "interior",
+      description: "مساحة معيشة بتفاصيل هادئة وخامات دافئة.",
+      image: "p01.webp",
+      code: "01 — INTERIOR",
+      sample: true
+    },
+    {
+      id: "sample-02",
+      title: "لغة الخشب",
+      category: "wood",
+      description: "تفاصيل خشبية وتنفيذ حسب الطلب.",
+      image: "in01.webp",
+      code: "02 — MDF & WOOD",
+      sample: true
+    },
+    {
+      id: "sample-03",
+      title: "حضور معماري",
+      category: "exterior",
+      description: "واجهة معاصرة بتوازن بين الكتلة والضوء.",
+      image: "p02.webp",
+      code: "03 — EXTERIOR",
+      sample: true
+    }
   ];
 
-  const remoteImage = file => `https://raw.githubusercontent.com/thebestf4467-hub/Diwdecor/main/${file}`;
+  const remoteImage = file =>
+    `https://raw.githubusercontent.com/thebestf4467-hub/Diwdecor/main/${file}`;
+
   const imageUrl = value => {
     if (!value) return "";
     if (/^(data:|https?:\/\/|blob:)/i.test(value)) return value;
@@ -45,36 +107,63 @@
 
   function updateScroll() {
     const y = window.scrollY || 0;
-    if (header) header.classList.toggle("scrolled", y > 40);
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    if (progress) progress.style.width = `${max > 0 ? (y / max) * 100 : 0}%`;
+
+    if (header) {
+      header.classList.toggle("scrolled", y > 40);
+    }
+
+    const max =
+      document.documentElement.scrollHeight - window.innerHeight;
+
+    if (progress) {
+      progress.style.width =
+        `${max > 0 ? (y / max) * 100 : 0}%`;
+    }
   }
-  window.addEventListener("scroll", updateScroll, { passive:true });
+
+  window.addEventListener("scroll", updateScroll, {
+    passive: true
+  });
+
   updateScroll();
 
-  if (menuBtn && mobileMenu) menuBtn.addEventListener("click", () => {
-    const open = mobileMenu.classList.toggle("open");
-    menuBtn.setAttribute("aria-expanded", String(open));
-    mobileMenu.setAttribute("aria-hidden", String(!open));
-    document.body.classList.toggle("menu-open", open);
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener("click", () => {
+      const open = mobileMenu.classList.toggle("open");
+
+      menuBtn.setAttribute("aria-expanded", String(open));
+      mobileMenu.setAttribute("aria-hidden", String(!open));
+      document.body.classList.toggle("menu-open", open);
+    });
+  }
+
+  $$(".mobile-menu a").forEach(a => {
+    a.addEventListener("click", () => {
+      mobileMenu.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+      mobileMenu.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("menu-open");
+    });
   });
-  $$(".mobile-menu a").forEach(a => a.addEventListener("click", () => {
-    mobileMenu.classList.remove("open");
-    menuBtn.setAttribute("aria-expanded", "false");
-    mobileMenu.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("menu-open");
-  }));
 
   if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        observer.unobserve(entry.target);
-      }
-    }), { threshold:.12 });
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: .12
+    });
+
     $$(".reveal").forEach(el => observer.observe(el));
+
   } else {
-    $$(".reveal").forEach(el => el.classList.add("visible"));
+    $$(".reveal").forEach(el => {
+      el.classList.add("visible");
+    });
   }
 
   function openAdminPanel() {
@@ -84,77 +173,126 @@
     document.body.classList.add("admin-open");
     renderAdminList();
   }
+
   function closeAdminPanel() {
     panel.classList.remove("open");
     backdrop.classList.remove("open");
     panel.setAttribute("aria-hidden", "true");
     document.body.classList.remove("admin-open");
   }
+
   $("#adminClose")?.addEventListener("click", closeAdminPanel);
   backdrop?.addEventListener("click", closeAdminPanel);
+
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && panel?.classList.contains("open")) closeAdminPanel();
+    if (
+      event.key === "Escape" &&
+      panel?.classList.contains("open")
+    ) {
+      closeAdminPanel();
+    }
   });
 
   $("#brandAdminTrigger")?.addEventListener("click", event => {
     event.preventDefault();
+
     logoTapCount++;
     clearTimeout(logoTapTimer);
+
     if (logoTapCount >= 3) {
       logoTapCount = 0;
-      const pass = window.prompt("MD STUDIO — كلمة مرور الإدارة");
+
+      const pass = window.prompt(
+        "MD STUDIO — كلمة مرور الإدارة"
+      );
+
       if (pass === ADMIN_PASSWORD) {
         adminEnabled = true;
         openAdminPanel();
       } else {
-        window.alert("تعذر الدخول. تحقق من كلمة المرور وإعدادها في app.js.");
+        window.alert(
+          "تعذر الدخول. تحقق من كلمة المرور وإعدادها في app.js."
+        );
       }
+
     } else {
-      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 900);
+      logoTapTimer = setTimeout(() => {
+        logoTapCount = 0;
+      }, 900);
     }
   });
 
   async function dbRequest(path, method = "GET", payload) {
     const response = await fetch(`${DB_URL}${path}.json`, {
       method,
-      headers: payload ? { "Content-Type":"application/json" } : undefined,
+      headers: payload
+        ? { "Content-Type": "application/json" }
+        : undefined,
       body: payload ? JSON.stringify(payload) : undefined
     });
-    if (!response.ok) throw new Error(`Firebase ${response.status}`);
+
+    if (!response.ok) {
+      throw new Error(`Firebase ${response.status}`);
+    }
+
     return response.status === 204 ? null : response.json();
   }
 
   function categoryName(category) {
-    return ({ interior:"INTERIOR", exterior:"EXTERIOR", wood:"MDF & WOOD" })[category] || "MD STUDIO";
+    return ({
+      interior: "INTERIOR",
+      exterior: "EXTERIOR",
+      wood: "MDF & WOOD"
+    })[category] || "MD STUDIO";
   }
 
   function renderWorks(filter = "all") {
-    const visible = works.filter(item => filter === "all" || item.category === filter);
+    const visible = works.filter(item =>
+      filter === "all" || item.category === filter
+    );
+
     grid.innerHTML = "";
+
     if (!visible.length) {
-      grid.innerHTML = '<div class="works-empty">قريباً نضيف أعمالاً جديدة إلى هذا القسم.</div>';
+      grid.innerHTML =
+        '<div class="works-empty">قريباً نضيف أعمالاً جديدة إلى هذا القسم.</div>';
       return;
     }
+
     visible.forEach((item, index) => {
       const card = document.createElement("article");
-      card.className = `project-card${index === 0 ? " large" : ""}`;
+
+      card.className =
+        `project-card${index === 0 ? " large" : ""}`;
+
       card.dataset.category = item.category || "interior";
+
       const img = document.createElement("img");
       img.src = imageUrl(item.image);
       img.alt = item.title || "MD Studio project";
       img.loading = "lazy";
+
       const caption = document.createElement("div");
       caption.className = "project-caption";
+
       const meta = document.createElement("span");
-      meta.textContent = `${String(index + 1).padStart(2,"0")} — ${categoryName(item.category)}`;
+      meta.textContent =
+        `${String(index + 1).padStart(2, "0")} — ${categoryName(item.category)}`;
+
       const title = document.createElement("h3");
       title.textContent = item.title || "MD Studio";
+
       const arrow = document.createElement("b");
       arrow.className = "arrow-icon";
-      arrow.setAttribute("aria-hidden","true");
-      caption.append(meta,title,arrow);
-      card.append(img,caption);
-      if (item.description) card.setAttribute("aria-label", item.description);
+      arrow.setAttribute("aria-hidden", "true");
+
+      caption.append(meta, title, arrow);
+      card.append(img, caption);
+
+      if (item.description) {
+        card.setAttribute("aria-label", item.description);
+      }
+
       grid.appendChild(card);
     });
   }
@@ -162,20 +300,43 @@
   async function loadWorks() {
     try {
       const data = await dbRequest(WORKS_PATH);
-      const records = data ? Object.entries(data).map(([id, value]) => ({ ...value, id, sample:false })) : [];
-      works = records.length ? records.sort((a,b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999)) : sampleWorks;
+
+      const records = data
+        ? Object.entries(data).map(([id, value]) => ({
+            ...value,
+            id,
+            sample: false
+          }))
+        : [];
+
+      works = records.length
+        ? records.sort(
+            (a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999)
+          )
+        : sampleWorks;
+
     } catch (error) {
-      console.warn("Latest works could not be loaded; showing project placeholders.", error);
+      console.warn(
+        "Latest works could not be loaded; showing project placeholders.",
+        error
+      );
+
       works = sampleWorks;
     }
+
     renderWorks();
   }
 
-  $$(".filter").forEach(button => button.addEventListener("click", () => {
-    $$(".filter").forEach(item => item.classList.remove("active"));
-    button.classList.add("active");
-    renderWorks(button.dataset.filter);
-  }));
+  $$(".filter").forEach(button => {
+    button.addEventListener("click", () => {
+      $$(".filter").forEach(item => {
+        item.classList.remove("active");
+      });
+
+      button.classList.add("active");
+      renderWorks(button.dataset.filter);
+    });
+  });
 
   function resetForm() {
     form.reset();
@@ -184,86 +345,148 @@
     $("#adminPreview").textContent = "معاينة الصورة";
     $("#workSave").textContent = "حفظ المشروع";
   }
+
   $("#workReset")?.addEventListener("click", resetForm);
 
   imageInput?.addEventListener("change", async () => {
     const file = imageInput.files?.[0];
+
     if (!file) return;
+
     try {
       selectedImageData = await compressImage(file, 1400, .78);
-      $("#adminPreview").innerHTML = `<img src="${selectedImageData}" alt="معاينة">`;
+
+      $("#adminPreview").innerHTML =
+        `<img src="${selectedImageData}" alt="معاينة">`;
+
     } catch {
       alert("تعذرت قراءة الصورة.");
     }
   });
 
   $("#workImageUrl")?.addEventListener("input", () => {
-    if (!selectedImageData && $("#workImageUrl").value.trim()) {
-      $("#adminPreview").innerHTML = `<img src="${escapeAttr($("#workImageUrl").value.trim())}" alt="معاينة" onerror="this.parentElement.textContent='تعذر تحميل الصورة'">`;
+    if (
+      !selectedImageData &&
+      $("#workImageUrl").value.trim()
+    ) {
+      $("#adminPreview").innerHTML =
+        `<img src="${escapeAttr($("#workImageUrl").value.trim())}" alt="معاينة" onerror="this.parentElement.textContent='تعذر تحميل الصورة'">`;
     }
   });
 
   function compressImage(file, maxWidth, quality) {
-    return new Promise((resolve,reject) => {
+    return new Promise((resolve, reject) => {
       const reader = new FileReader();
+
       reader.onerror = reject;
+
       reader.onload = event => {
         const image = new Image();
+
         image.onerror = reject;
+
         image.onload = () => {
           const scale = Math.min(1, maxWidth / image.width);
+
           const canvas = document.createElement("canvas");
+
           canvas.width = Math.round(image.width * scale);
           canvas.height = Math.round(image.height * scale);
-          canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
-          resolve(canvas.toDataURL("image/jpeg",quality));
+
+          canvas.getContext("2d").drawImage(
+            image,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+          );
+
+          resolve(canvas.toDataURL("image/jpeg", quality));
         };
+
         image.src = event.target.result;
       };
+
       reader.readAsDataURL(file);
     });
   }
 
   function escapeAttr(value) {
-    return String(value).replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;");
   }
 
   form?.addEventListener("submit", async event => {
     event.preventDefault();
+
     if (!adminEnabled) return;
+
     const id = $("#workId").value;
     const old = works.find(item => item.id === id);
+
     const title = $("#workTitle").value.trim();
     const category = $("#workCategory").value;
     const description = $("#workDescription").value.trim();
-    const image = selectedImageData || $("#workImageUrl").value.trim() || old?.image;
+
+    const image =
+      selectedImageData ||
+      $("#workImageUrl").value.trim() ||
+      old?.image;
+
     if (!title || !image) {
       alert("أدخل عنوان المشروع واختر صورة أو رابط صورة.");
       return;
     }
+
     const record = {
-      title, category, description, image,
+      title,
+      category,
+      description,
+      image,
       sortOrder: old?.sortOrder ?? Date.now(),
       updatedAt: Date.now(),
       createdAt: old?.createdAt ?? Date.now()
     };
+
     const button = $("#workSave");
+
     button.disabled = true;
     button.textContent = "جارٍ الحفظ...";
+
     try {
       if (id && !id.startsWith("sample-")) {
-        await dbRequest(`${WORKS_PATH}/${id}`, "PUT", record);
+        await dbRequest(
+          `${WORKS_PATH}/${id}`,
+          "PUT",
+          record
+        );
+
       } else {
-        const created = await dbRequest(WORKS_PATH, "POST", record);
+        const created = await dbRequest(
+          WORKS_PATH,
+          "POST",
+          record
+        );
+
         record.id = created.name;
       }
+
       await loadWorks();
       renderAdminList();
       resetForm();
+
       alert("تم حفظ المشروع.");
+
     } catch (error) {
-      alert("لم يتم الحفظ. تحقق من اتصال Firebase وقواعد Realtime Database.");
+      alert(
+        "لم يتم الحفظ. تحقق من اتصال Firebase وقواعد Realtime Database."
+      );
+
       console.error(error);
+
     } finally {
       button.disabled = false;
       button.textContent = "حفظ المشروع";
@@ -273,57 +496,89 @@
   function renderAdminList() {
     const list = $("#adminWorksList");
     const actual = works.filter(item => !item.sample);
+
     $("#adminCount").textContent = String(actual.length);
     list.innerHTML = "";
+
     if (!actual.length) {
-      list.innerHTML = '<p class="admin-empty">لا توجد مشاريع محفوظة بعد. أضف أول مشروع من النموذج أعلاه.</p>';
+      list.innerHTML =
+        '<p class="admin-empty">لا توجد مشاريع محفوظة بعد. أضف أول مشروع من النموذج أعلاه.</p>';
       return;
     }
+
     actual.forEach(item => {
       const row = document.createElement("div");
       row.className = "admin-work-row";
+
       const thumb = document.createElement("img");
       thumb.src = imageUrl(item.image);
       thumb.alt = "";
+
       const info = document.createElement("div");
       info.className = "admin-work-info";
+
       const title = document.createElement("b");
       title.textContent = item.title;
+
       const sub = document.createElement("small");
       sub.textContent = categoryName(item.category);
-      info.append(title,sub);
+
+      info.append(title, sub);
+
       const edit = document.createElement("button");
       edit.type = "button";
       edit.textContent = "تعديل";
+
       edit.addEventListener("click", () => {
         $("#workId").value = item.id;
         $("#workTitle").value = item.title || "";
         $("#workCategory").value = item.category || "interior";
         $("#workDescription").value = item.description || "";
-        $("#workImageUrl").value = item.image?.startsWith("data:") ? "" : (item.image || "");
-        selectedImageData = item.image?.startsWith("data:") ? item.image : "";
-        $("#adminPreview").innerHTML = `<img src="${imageUrl(item.image)}" alt="معاينة">`;
+
+        $("#workImageUrl").value =
+          item.image?.startsWith("data:")
+            ? ""
+            : (item.image || "");
+
+        selectedImageData =
+          item.image?.startsWith("data:")
+            ? item.image
+            : "";
+
+        $("#adminPreview").innerHTML =
+          `<img src="${imageUrl(item.image)}" alt="معاينة">`;
+
         $("#workSave").textContent = "حفظ التعديلات";
         $("#workTitle").focus();
       });
+
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "danger";
       remove.textContent = "حذف";
+
       remove.addEventListener("click", async () => {
         if (!confirm(`حذف مشروع «${item.title}»؟`)) return;
+
         try {
-          await dbRequest(`${WORKS_PATH}/${item.id}`, "DELETE");
+          await dbRequest(
+            `${WORKS_PATH}/${item.id}`,
+            "DELETE"
+          );
+
           await loadWorks();
           renderAdminList();
+
         } catch (error) {
           alert("تعذر حذف المشروع. تحقق من قواعد Firebase.");
         }
       });
-      row.append(thumb,info,edit,remove);
+
+      row.append(thumb, info, edit, remove);
       list.appendChild(row);
     });
   }
 
   loadWorks();
+
 })();
