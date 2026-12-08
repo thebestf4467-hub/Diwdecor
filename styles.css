@@ -181,3 +181,32 @@ body.admin-open { overflow: hidden !important; touch-action: none; }
     width: 410px;
   }
 }
+
+/* حركة تنبيه الأسهم في الموقع */
+.arrow-icon {
+  display: inline-block;
+  animation: mdArrowAttention 1.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes mdArrowAttention {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-7px);
+  }
+}
+
+/* حركة أوضح عند مرور المؤشر */
+a:hover .arrow-icon,
+button:hover .arrow-icon {
+  animation-duration: 0.45s;
+}
+
+/* احترام إعدادات تقليل الحركة */
+@media (prefers-reduced-motion: reduce) {
+  .arrow-icon {
+    animation: none;
+  }
+}
