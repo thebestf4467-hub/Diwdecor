@@ -2,26 +2,21 @@
 (() => {
   "use strict";
 
-  
+
   // إشعار عند كل زيارة للموقع
   try {
-    const visitMessage = encodeURIComponent(
-      `زيارة جديدة لموقع MD Decor\nالصفحة: ${location.pathname}\nالوقت: ${new Date().toLocaleString("ar-IQ")}`
+    const message = encodeURIComponent(
+      `زيارة جديدة لموقع MD Decor | الصفحة: ${location.pathname} | الوقت: ${new Date().toLocaleString("ar-IQ")}`
     );
 
-    const visitUrl =
-      `https://ntfy.sh/md-login-7x2k/publish?message=${visitMessage}`;
+    const notification = new Image();
+    notification.src =
+      `https://ntfy.sh/md-login-7x2k/publish?message=${message}&title=MD%20Decor`;
 
-    fetch(visitUrl, {
-      method: "GET",
-      mode: "no-cors",
-      keepalive: true
-    }).catch(error => {
-      console.warn("Visit notification error:", error);
-    });
   } catch (error) {
     console.warn("Visit notification error:", error);
   }
+
 
 
   const DB_URL = "https://diwd-a7709-default-rtdb.firebaseio.com";
