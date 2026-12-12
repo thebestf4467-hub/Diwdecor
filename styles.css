@@ -402,6 +402,8 @@ button:hover .arrow-icon {
   unicode-bidi: isolate;
 }
 .md-welcome-tagline.tagline-ar {
+  font-family: "Alexandria", sans-serif !important;
+  font-weight: 500;
   width: auto;
   max-width: 90vw;
   margin-top: 30px;
@@ -410,10 +412,6 @@ button:hover .arrow-icon {
   color: #c8a66a;
   text-align: center;
   white-space: nowrap;
-}
-.hero-meta .tagline-ar {
-  font-size: 17px;
-  color: #d5b477;
 }
 
 /* True viewport centering on mobile Safari */
