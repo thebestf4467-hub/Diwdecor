@@ -453,3 +453,49 @@ button:hover .arrow-icon {
     letter-spacing: 0 !important;
   }
 }
+
+
+/* MD Studio — emblem-inspired golden pointer (desktop only) */
+.md-ornament-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10001;
+  width: 34px;
+  height: 44px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-100px,-100px,0);
+  transition: opacity .18s ease, filter .2s ease;
+  will-change: transform;
+  filter: drop-shadow(0 2px 5px rgba(200,166,106,.18));
+}
+.md-ornament-cursor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.md-custom-cursor,
+.md-custom-cursor a,
+.md-custom-cursor button,
+.md-custom-cursor [role="button"],
+.md-custom-cursor input,
+.md-custom-cursor textarea,
+.md-custom-cursor select {
+  cursor: none !important;
+}
+.md-custom-cursor .md-ornament-cursor { opacity: 1; }
+.md-ornament-cursor.is-hovering {
+  filter: drop-shadow(0 0 8px rgba(218,177,91,.62));
+}
+.md-ornament-cursor.is-pressed {
+  filter: drop-shadow(0 0 12px rgba(255,216,130,.9));
+}
+.md-ornament-cursor.is-hidden { opacity: 0; }
+@media (hover: none), (pointer: coarse) {
+  .md-ornament-cursor { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-ornament-cursor { transition: none; }
+}

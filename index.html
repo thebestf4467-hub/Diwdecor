@@ -28,6 +28,22 @@
     <span class="md-welcome-tagline tagline-ar">ما وراء المألوف</span>
   </div>
 </div>
+<div class="md-ornament-cursor" id="mdOrnamentCursor" aria-hidden="true">
+  <svg viewBox="0 0 42 54" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="mdCursorGold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff0b0"/>
+        <stop offset=".48" stop-color="#c8a04d"/>
+        <stop offset="1" stop-color="#8d6427"/>
+      </linearGradient>
+    </defs>
+    <path d="M21 2 L34 25 Q35 28 31 29 L25 30 Q31 34 34 39 Q36 42 32 43 Q26 44 21 39 Q16 44 10 43 Q6 42 8 39 Q11 34 17 30 L11 29 Q7 28 8 25 Z" fill="#171512" stroke="url(#mdCursorGold)" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M21 7 L29 24 L21 21 L13 24 Z" fill="url(#mdCursorGold)"/>
+    <path d="M17 32 Q12 28 10 34 Q9 37 14 38 Q17 38 21 35 Q25 38 28 38 Q33 37 32 34 Q30 28 25 32" fill="none" stroke="url(#mdCursorGold)" stroke-width="1.35" stroke-linecap="round"/>
+    <path d="M21 28 L23 31 L21 34 L19 31 Z" fill="url(#mdCursorGold)"/>
+    <circle cx="21" cy="47" r="1.7" fill="url(#mdCursorGold)"/>
+  </svg>
+</div>
 <div class="page-progress" aria-hidden="true"><span></span></div>
 <header class="site-header" id="top">
   <a class="brand" href="#top" aria-label="MD Studio home" id="brandAdminTrigger">
@@ -134,6 +150,31 @@
   <p class="admin-footnote">ملاحظة: حفظ المشاريع يتم عبر Firebase Realtime Database. يجب تأمين صلاحيات الكتابة قبل نشر الموقع للعامة.</p>
 </div>
 <div class="admin-backdrop" id="adminBackdrop"></div>
+<script>
+(() => {
+  const cursor = document.getElementById("mdOrnamentCursor");
+  if (!cursor || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  document.documentElement.classList.add("md-custom-cursor");
+  let x = -100, y = -100, raf = 0;
+  const move = event => {
+    x = event.clientX;
+    y = event.clientY;
+    if (!raf) raf = requestAnimationFrame(() => {
+      cursor.style.transform = `translate3d(${x}px,${y}px,0) translate(-5px,-4px)`;
+      raf = 0;
+    });
+  };
+  window.addEventListener("pointermove", move, {passive:true});
+  window.addEventListener("pointerdown", () => cursor.classList.add("is-pressed"));
+  window.addEventListener("pointerup", () => cursor.classList.remove("is-pressed"));
+  document.querySelectorAll("a,button,[role='button'],input,textarea,select").forEach(el => {
+    el.addEventListener("pointerenter", () => cursor.classList.add("is-hovering"));
+    el.addEventListener("pointerleave", () => cursor.classList.remove("is-hovering"));
+  });
+  document.addEventListener("pointerleave", () => cursor.classList.add("is-hidden"));
+  document.addEventListener("pointerenter", () => cursor.classList.remove("is-hidden"));
+})();
+</script>
 <script src="app.js" defer></script>
 <script src="plant-effect.js" defer></script>
 </body>
