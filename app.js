@@ -55,7 +55,7 @@
       title: "دفء التفاصيل",
       category: "interior",
       description: "مساحة معيشة بتفاصيل هادئة وخامات دافئة.",
-      image: "in01.webp",
+      image: "assets/hero-interior.png",
       code: "01 — INTERIOR",
       sample: true
     },
@@ -64,7 +64,7 @@
       title: "لغة الخشب",
       category: "wood",
       description: "تفاصيل خشبية وتنفيذ حسب الطلب.",
-      image: "in01.webp",
+      image: "assets/hero-interior.png",
       code: "02 — MDF & WOOD",
       sample: true
     },
@@ -73,7 +73,7 @@
       title: "حضور معماري",
       category: "exterior",
       description: "واجهة معاصرة بتوازن بين الكتلة والضوء.",
-      image: "in02.webp",
+      image: "assets/hero-interior.png",
       code: "03 — EXTERIOR",
       sample: true
     }
