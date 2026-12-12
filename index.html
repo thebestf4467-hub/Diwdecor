@@ -179,36 +179,44 @@
 <script>
 (() => {
   const glow = document.getElementById("mdGoldenTouch");
-  if (!glow || !window.matchMedia("(pointer: coarse)").matches) return;
-  let frame = 0, x = 0, y = 0, active = false;
-  const place = (event) => {
-    x = event.clientX;
-    y = event.clientY;
-    if (!frame) frame = requestAnimationFrame(() => {
-      glow.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
-      frame = 0;
+  if (!glow || !("ontouchstart" in window || navigator.maxTouchPoints > 0)) return;
+
+  let raf = 0, pointX = 0, pointY = 0, releaseTimer = 0;
+  const moveTo = (touch) => {
+    pointX = touch.clientX;
+    pointY = touch.clientY;
+    if (!raf) raf = requestAnimationFrame(() => {
+      glow.style.transform = `translate3d(${pointX}px,${pointY}px,0) translate(-50%,-50%)`;
+      raf = 0;
     });
   };
-  window.addEventListener("pointerdown", event => {
-    if (event.pointerType !== "touch") return;
-    active = true;
-    place(event);
+  const showAt = touch => {
+    if (!touch) return;
+    clearTimeout(releaseTimer);
+    moveTo(touch);
     glow.classList.remove("is-moving","is-active");
     void glow.offsetWidth;
     glow.classList.add("is-active");
-  }, {passive:true});
-  window.addEventListener("pointermove", event => {
-    if (!active || event.pointerType !== "touch") return;
-    place(event);
-    glow.classList.add("is-moving");
-  }, {passive:true});
-  const release = event => {
-    if (event.pointerType !== "touch") return;
-    active = false;
-    glow.classList.remove("is-active","is-moving");
   };
-  window.addEventListener("pointerup", release, {passive:true});
-  window.addEventListener("pointercancel", release, {passive:true});
+  const onStart = event => {
+    const touch = event.changedTouches && event.changedTouches[0];
+    showAt(touch);
+  };
+  const onMove = event => {
+    const touch = event.touches && event.touches[0];
+    if (!touch) return;
+    clearTimeout(releaseTimer);
+    moveTo(touch);
+    glow.classList.add("is-active","is-moving");
+  };
+  const onEnd = () => {
+    glow.classList.remove("is-moving");
+    releaseTimer = setTimeout(() => glow.classList.remove("is-active"), 360);
+  };
+  document.addEventListener("touchstart", onStart, {passive:true,capture:true});
+  document.addEventListener("touchmove", onMove, {passive:true,capture:true});
+  document.addEventListener("touchend", onEnd, {passive:true,capture:true});
+  document.addEventListener("touchcancel", onEnd, {passive:true,capture:true});
 })();
 </script>
 <script src="app.js" defer></script>
