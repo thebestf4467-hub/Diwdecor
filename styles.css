@@ -211,18 +211,21 @@ button:hover .arrow-icon {
 }
 
 
-/* MD Studio — cinematic split-curtain welcome */
+/* MD Studio — centered cinematic welcome, extended timing */
 .md-welcome-intro {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
   z-index: 2000;
-  display: grid;
-  place-items: center;
-  padding: 24px;
+  display: block;
+  padding: 0;
   color: #eee9df;
   isolation: isolate;
   pointer-events: none;
-  animation: mdWelcomeClear 2.85s ease forwards;
+  overflow: hidden;
+  animation: mdWelcomeClear 4.2s linear forwards;
 }
 .md-welcome-curtain {
   position: absolute;
@@ -238,7 +241,7 @@ button:hover .arrow-icon {
 .md-welcome-curtain-top {
   top: 0;
   transform-origin: top;
-  animation: mdCurtainTop 2.85s cubic-bezier(.77,0,.18,1) forwards;
+  animation: mdCurtainTop 4.2s cubic-bezier(.77,0,.18,1) forwards;
 }
 .md-welcome-curtain-bottom {
   bottom: 0;
@@ -246,23 +249,31 @@ button:hover .arrow-icon {
   background:
     radial-gradient(ellipse at 50% 0%, rgba(200,166,106,.08), transparent 48%),
     #171512;
-  animation: mdCurtainBottom 2.85s cubic-bezier(.77,0,.18,1) forwards;
+  animation: mdCurtainBottom 4.2s cubic-bezier(.77,0,.18,1) forwards;
 }
 .md-welcome-inner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(90vw, 520px);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
-  transform: translateY(8px);
-  animation: mdWelcomeBrand 2.35s cubic-bezier(.2,.75,.2,1) both;
+  transform: translate(-50%, -50%);
+  animation: mdWelcomeBrand 4.2s cubic-bezier(.2,.75,.2,1) both;
 }
 .md-welcome-overline {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
   margin-bottom: 22px;
   color: #a9a195;
   font: 8px Manrope, sans-serif;
-  letter-spacing: 4px;
+  letter-spacing: clamp(1.5px, .8vw, 4px);
   opacity: 0;
-  animation: mdWelcomeRise .55s .12s ease forwards;
+  animation: mdWelcomeRise .65s .2s ease forwards;
 }
 .md-welcome-mark {
   position: relative;
@@ -274,7 +285,7 @@ button:hover .arrow-icon {
   letter-spacing: -13px;
   opacity: 0;
   transform: scale(.82);
-  animation: mdMarkForm .85s .18s cubic-bezier(.16,1,.3,1) forwards;
+  animation: mdMarkForm 1s .3s cubic-bezier(.16,1,.3,1) forwards;
 }
 .md-welcome-mark i {
   position: absolute;
@@ -284,29 +295,31 @@ button:hover .arrow-icon {
   height: 8px;
   background: #c8a66a;
   box-shadow: 0 0 18px #c8a66a88;
-  animation: mdGoldPulse 1.2s .6s ease-in-out both;
+  animation: mdGoldPulse 1.6s .8s ease-in-out both;
 }
 .md-welcome-name {
-  font: 500 11px/1.8 Manrope, sans-serif;
-  letter-spacing: clamp(3px, 1vw, 5px);
+  white-space: nowrap;
+  font: 500 clamp(9px, 2.5vw, 11px)/1.8 Manrope, sans-serif;
+  letter-spacing: clamp(2px, 1vw, 5px);
   opacity: 0;
-  animation: mdWelcomeRise .6s .55s ease forwards;
+  animation: mdWelcomeRise .7s .85s ease forwards;
 }
 .md-welcome-line {
   width: min(150px, 34vw);
   height: 1px;
-  margin: 17px 0 15px;
+  margin: 19px 0 17px;
   background: linear-gradient(90deg, transparent, #c8a66a, transparent);
   transform: scaleX(0);
   transform-origin: center;
-  animation: mdLineExpand .75s .72s cubic-bezier(.2,.8,.2,1) forwards;
+  animation: mdLineExpand .9s 1.15s cubic-bezier(.2,.8,.2,1) forwards;
 }
 .md-welcome-service {
+  white-space: nowrap;
   color: #c8a66a;
   font: 9px Manrope, sans-serif;
-  letter-spacing: 3px;
+  letter-spacing: clamp(2px, .9vw, 3px);
   opacity: 0;
-  animation: mdWelcomeRise .55s .9s ease forwards;
+  animation: mdWelcomeRise .65s 1.35s ease forwards;
 }
 .md-welcome-service b {
   padding: 0 7px;
@@ -314,12 +327,16 @@ button:hover .arrow-icon {
   color: #eee9df;
 }
 .md-welcome-tagline {
+  display: block;
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
   margin-top: 38px;
   color: #a9a195;
   font: 8px Manrope, sans-serif;
-  letter-spacing: 3px;
+  letter-spacing: clamp(2px, 1vw, 3px);
   opacity: 0;
-  animation: mdWelcomeRise .55s 1.05s ease forwards;
+  animation: mdWelcomeRise .65s 1.6s ease forwards;
 }
 @keyframes mdWelcomeRise {
   from { opacity: 0; transform: translateY(12px); }
@@ -330,32 +347,34 @@ button:hover .arrow-icon {
   65% { opacity: 1; filter: blur(0); }
   100% { opacity: 1; transform: scale(1); filter: blur(0); }
 }
-@keyframes mdLineExpand {
-  to { transform: scaleX(1); }
-}
+@keyframes mdLineExpand { to { transform: scaleX(1); } }
 @keyframes mdGoldPulse {
   0%,100% { box-shadow: 0 0 0 #c8a66a00; }
   50% { box-shadow: 0 0 22px #c8a66a99; }
 }
 @keyframes mdWelcomeBrand {
-  0%, 62% { opacity: 1; transform: translateY(0) scale(1); }
-  100% { opacity: 0; transform: translateY(-10px) scale(.98); }
+  0%, 78% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -53%) scale(.985); }
 }
 @keyframes mdCurtainTop {
-  0%, 68% { transform: translateY(0); }
+  0%, 76% { transform: translateY(0); }
   100% { transform: translateY(-102%); }
 }
 @keyframes mdCurtainBottom {
-  0%, 68% { transform: translateY(0); }
+  0%, 76% { transform: translateY(0); }
   100% { transform: translateY(102%); }
 }
 @keyframes mdWelcomeClear {
-  0%, 72% { visibility: visible; }
+  0%, 78% { visibility: visible; }
   100% { visibility: hidden; }
 }
 @media (max-width: 600px) {
   .md-welcome-mark { font-size: clamp(84px, 23vw, 112px); }
-  .md-welcome-name { font-size: 10px; }
+  .md-welcome-name { letter-spacing: 2px; }
+  .md-welcome-tagline { letter-spacing: 2px; }
+}
+@media (max-height: 650px) {
+  .md-welcome-inner { transform: translate(-50%, -50%) scale(.82); }
 }
 @media (prefers-reduced-motion: reduce) {
   .md-welcome-intro,
