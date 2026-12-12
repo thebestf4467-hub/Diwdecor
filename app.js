@@ -102,7 +102,18 @@
     }
   }
 
-  window.addEventListener("scroll", updateScroll, { passive: true });
+  let scrollFramePending = false;
+
+  window.addEventListener("scroll", () => {
+    if (scrollFramePending) return;
+    scrollFramePending = true;
+
+    requestAnimationFrame(() => {
+      updateScroll();
+      scrollFramePending = false;
+    });
+  }, { passive: true });
+
   updateScroll();
 
   if (menuBtn && mobileMenu) {
@@ -238,6 +249,8 @@
       img.src = imageUrl(item.image);
       img.alt = item.title || "MD Studio project";
       img.loading = "lazy";
+      img.decoding = "async";
+      img.fetchPriority = "low";
 
       const caption = document.createElement("div");
       caption.className = "project-caption";
@@ -459,6 +472,8 @@
       const thumb = document.createElement("img");
       thumb.src = imageUrl(item.image);
       thumb.alt = "";
+      thumb.loading = "lazy";
+      thumb.decoding = "async";
 
       const info = document.createElement("div");
       info.className = "admin-work-info";
