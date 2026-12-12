@@ -44,6 +44,7 @@
     <circle cx="21" cy="47" r="1.7" fill="url(#mdCursorGold)"/>
   </svg>
 </div>
+<div class="md-golden-touch" id="mdGoldenTouch" aria-hidden="true"><span></span></div>
 <div class="page-progress" aria-hidden="true"><span></span></div>
 <header class="site-header" id="top">
   <a class="brand" href="#top" aria-label="MD Studio home" id="brandAdminTrigger">
@@ -173,6 +174,41 @@
   });
   document.addEventListener("pointerleave", () => cursor.classList.add("is-hidden"));
   document.addEventListener("pointerenter", () => cursor.classList.remove("is-hidden"));
+})();
+</script>
+<script>
+(() => {
+  const glow = document.getElementById("mdGoldenTouch");
+  if (!glow || !window.matchMedia("(pointer: coarse)").matches) return;
+  let frame = 0, x = 0, y = 0, active = false;
+  const place = (event) => {
+    x = event.clientX;
+    y = event.clientY;
+    if (!frame) frame = requestAnimationFrame(() => {
+      glow.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
+      frame = 0;
+    });
+  };
+  window.addEventListener("pointerdown", event => {
+    if (event.pointerType !== "touch") return;
+    active = true;
+    place(event);
+    glow.classList.remove("is-moving","is-active");
+    void glow.offsetWidth;
+    glow.classList.add("is-active");
+  }, {passive:true});
+  window.addEventListener("pointermove", event => {
+    if (!active || event.pointerType !== "touch") return;
+    place(event);
+    glow.classList.add("is-moving");
+  }, {passive:true});
+  const release = event => {
+    if (event.pointerType !== "touch") return;
+    active = false;
+    glow.classList.remove("is-active","is-moving");
+  };
+  window.addEventListener("pointerup", release, {passive:true});
+  window.addEventListener("pointercancel", release, {passive:true});
 })();
 </script>
 <script src="app.js" defer></script>
