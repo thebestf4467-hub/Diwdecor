@@ -44,7 +44,6 @@
     <circle cx="21" cy="47" r="1.7" fill="url(#mdCursorGold)"/>
   </svg>
 </div>
-<div class="md-golden-touch" id="mdGoldenTouch" aria-hidden="true"><span></span></div>
 <div class="page-progress" aria-hidden="true"><span></span></div>
 <header class="site-header" id="top">
   <a class="brand" href="#top" aria-label="MD Studio home" id="brandAdminTrigger">
@@ -176,49 +175,7 @@
   document.addEventListener("pointerenter", () => cursor.classList.remove("is-hidden"));
 })();
 </script>
-<script>
-(() => {
-  const glow = document.getElementById("mdGoldenTouch");
-  if (!glow || !("ontouchstart" in window || navigator.maxTouchPoints > 0)) return;
 
-  let raf = 0, pointX = 0, pointY = 0, releaseTimer = 0;
-  const moveTo = (touch) => {
-    pointX = touch.clientX;
-    pointY = touch.clientY;
-    if (!raf) raf = requestAnimationFrame(() => {
-      glow.style.transform = `translate3d(${pointX}px,${pointY}px,0) translate(-50%,-50%)`;
-      raf = 0;
-    });
-  };
-  const showAt = touch => {
-    if (!touch) return;
-    clearTimeout(releaseTimer);
-    moveTo(touch);
-    glow.classList.remove("is-moving","is-active");
-    void glow.offsetWidth;
-    glow.classList.add("is-active");
-  };
-  const onStart = event => {
-    const touch = event.changedTouches && event.changedTouches[0];
-    showAt(touch);
-  };
-  const onMove = event => {
-    const touch = event.touches && event.touches[0];
-    if (!touch) return;
-    clearTimeout(releaseTimer);
-    moveTo(touch);
-    glow.classList.add("is-active","is-moving");
-  };
-  const onEnd = () => {
-    glow.classList.remove("is-moving");
-    releaseTimer = setTimeout(() => glow.classList.remove("is-active"), 360);
-  };
-  document.addEventListener("touchstart", onStart, {passive:true,capture:true});
-  document.addEventListener("touchmove", onMove, {passive:true,capture:true});
-  document.addEventListener("touchend", onEnd, {passive:true,capture:true});
-  document.addEventListener("touchcancel", onEnd, {passive:true,capture:true});
-})();
-</script>
 <script src="app.js" defer></script>
 <script src="plant-effect.js" defer></script>
 </body>
