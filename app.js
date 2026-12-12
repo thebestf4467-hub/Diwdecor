@@ -55,7 +55,7 @@
       title: "دفء التفاصيل",
       category: "interior",
       description: "مساحة معيشة بتفاصيل هادئة وخامات دافئة.",
-      image: "p01.webp",
+      image: "in01.webp",
       code: "01 — INTERIOR",
       sample: true
     },
@@ -73,7 +73,7 @@
       title: "حضور معماري",
       category: "exterior",
       description: "واجهة معاصرة بتوازن بين الكتلة والضوء.",
-      image: "p02.webp",
+      image: "in02.webp",
       code: "03 — EXTERIOR",
       sample: true
     }
