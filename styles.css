@@ -501,3 +501,42 @@ button:hover .arrow-icon {
 }
 
 
+
+
+/* MD Studio — subtle ambient gold lighting */
+.hero-shade {
+  background:
+    radial-gradient(ellipse 48% 42% at 76% 54%, rgba(200,166,106,.105), transparent 72%),
+    linear-gradient(90deg,#0d0c0acc 0%,#0d0c0a70 43%,#0d0c0a20 100%),
+    linear-gradient(0deg,#0d0c0a85,transparent 38%);
+}
+.work-section {
+  background-color: #171512;
+  background-image:
+    radial-gradient(ellipse 58% 38% at 82% 8%, rgba(200,166,106,.075), transparent 74%),
+    linear-gradient(#171512,#171512);
+}
+.statement-overlay {
+  background:
+    radial-gradient(ellipse 48% 58% at 78% 45%, rgba(200,166,106,.12), transparent 72%),
+    linear-gradient(90deg,#11100de8,#11100d60);
+}
+.contact {
+  background-color: #171512;
+  background-image:
+    radial-gradient(ellipse 62% 44% at 82% 12%, rgba(200,166,106,.085), transparent 72%),
+    linear-gradient(#171512,#171512);
+}
+@media (max-width: 900px) {
+  .hero-shade {
+    background:
+      radial-gradient(ellipse 72% 32% at 72% 48%, rgba(200,166,106,.075), transparent 76%),
+      linear-gradient(0deg,#0d0c0af2 0%,#0d0c0a9c 45%,#0d0c0a12 100%);
+  }
+  .work-section,
+  .contact {
+    background-image:
+      radial-gradient(ellipse 80% 30% at 80% 5%, rgba(200,166,106,.06), transparent 76%),
+      linear-gradient(#171512,#171512);
+  }
+}
