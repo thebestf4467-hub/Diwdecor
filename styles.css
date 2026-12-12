@@ -391,3 +391,67 @@ button:hover .arrow-icon {
     animation-delay: 0ms !important;
   }
 }
+
+
+/* Arabic brand phrase — refined calligraphic typography */
+.tagline-ar {
+  font-family: "Noto Naskh Arabic", serif !important;
+  font-weight: 500;
+  letter-spacing: 0 !important;
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+.md-welcome-tagline.tagline-ar {
+  width: auto;
+  max-width: 90vw;
+  margin-top: 30px;
+  font-size: clamp(20px, 5vw, 24px);
+  line-height: 1.55;
+  color: #c8a66a;
+  text-align: center;
+  white-space: nowrap;
+}
+.hero-meta .tagline-ar {
+  font-size: 17px;
+  color: #d5b477;
+}
+
+/* True viewport centering on mobile Safari */
+.md-welcome-intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.md-welcome-inner {
+  position: relative;
+  top: auto;
+  left: auto;
+  margin: 0;
+  width: min(90vw, 520px);
+  max-width: 100%;
+  transform: none;
+  justify-self: center;
+  align-self: center;
+  animation: mdWelcomeBrandCentered 4.2s cubic-bezier(.2,.75,.2,1) both;
+}
+@keyframes mdWelcomeBrandCentered {
+  0%, 78% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(.985); }
+}
+@media (max-height: 650px) {
+  .md-welcome-inner { transform: scale(.82); }
+}
+@media (max-width: 600px) {
+  .md-welcome-tagline.tagline-ar {
+    margin-top: 26px;
+    font-size: 21px;
+    letter-spacing: 0 !important;
+  }
+}
