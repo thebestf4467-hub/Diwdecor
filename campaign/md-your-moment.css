@@ -1,0 +1,34 @@
+/* MD Your Moment — campaign module */
+.md-moment{background:#211d17;color:#eee8dc;padding:clamp(62px,8vw,110px) clamp(22px,7vw,110px);position:relative;overflow:hidden}
+.md-moment:before{content:"";position:absolute;inset:0 auto 0 0;width:42%;background:radial-gradient(ellipse at 20% 50%,#c8a66a12,transparent 68%);pointer-events:none}
+.md-moment-inner{position:relative;max-width:1160px;margin:auto}
+.md-moment-head{display:flex;justify-content:space-between;align-items:end;gap:28px;margin-bottom:38px}
+.md-moment-kicker{font:10px Manrope,sans-serif;letter-spacing:3px;color:#c8a66a}
+.md-moment h2{font-size:clamp(38px,6vw,72px);font-weight:500;line-height:1.45;margin:16px 0 8px;letter-spacing:-.045em}
+.md-moment h2 em{font-style:normal;color:#d5b477}
+.md-moment-lead{font-size:13px;line-height:2;color:#bcb4a7;max-width:430px}
+.md-moment-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.78fr);gap:clamp(24px,5vw,70px);align-items:start}
+.md-moment-form{display:grid;gap:17px}
+.md-moment-label{display:grid;gap:9px;font-size:12px;color:#d9d1c4}
+.md-moment-input{width:100%;min-height:52px;background:#171512;border:1px solid #ffffff30;color:#eee8dc;padding:13px 15px;border-radius:0;font:13px Alexandria,sans-serif;outline:none}
+.md-moment-input:focus{border-color:#c8a66a}
+.md-moment-upload{border:1px dashed #b99a65;background:#1715128c;padding:22px;min-height:130px;display:grid;place-items:center;text-align:center;gap:7px;cursor:pointer;transition:.25s}
+.md-moment-upload:hover{border-color:#e0c18a;background:#c8a66a0d}
+.md-moment-upload strong{font-size:13px;font-weight:500}
+.md-moment-upload small{font-size:10px;color:#9f9789}
+.md-moment-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.md-moment-preview{display:none;background:#111;max-width:220px;margin:auto;position:relative}
+.md-moment-preview.is-visible{display:block}
+.md-moment-preview img{display:block;width:100%;aspect-ratio:9/16;object-fit:contain}
+.md-moment-actions{display:flex;gap:10px;flex-wrap:wrap}
+.md-moment-button{border:1px solid #c8a66a;background:#c8a66a;color:#171512;padding:15px 22px;min-height:50px;font:600 12px Alexandria,sans-serif;cursor:pointer;transition:.2s}
+.md-moment-button:hover{background:#e1c38e}
+.md-moment-button:disabled{opacity:.45;cursor:not-allowed}
+.md-moment-button.secondary{background:transparent;color:#d7bb87}
+.md-moment-status{min-height:24px;font-size:11px;line-height:1.8;color:#d5b477}
+.md-moment-note{font-size:10px;line-height:1.9;color:#938a7b}
+.md-moment-result{display:none;gap:14px;justify-items:center;background:#171512;border:1px solid #ffffff20;padding:20px}
+.md-moment-result.is-visible{display:grid}
+.md-moment-result img{width:min(100%,300px);aspect-ratio:9/16;object-fit:contain;background:#0c0b09}
+.md-moment-result a{color:#d5b477;font-size:11px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.md-moment{padding:70px 23px}.md-moment-head{display:block}.md-moment-layout{grid-template-columns:1fr}.md-moment-lead{margin-top:16px}.md-moment-preview{max-width:190px}}
