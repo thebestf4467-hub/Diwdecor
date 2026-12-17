@@ -12,7 +12,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css">\n<link rel="stylesheet" href="campaign/md-your-moment.css">
 <link rel="preload" as="image" href="assets/hero-interior.png" fetchpriority="high">
 </head>
 <body>
@@ -97,7 +97,51 @@
 
 
 
-<section class="statement">
+
+<section class="md-moment" id="mdYourMoment" data-api="">
+  <div class="md-moment-inner">
+    <div class="md-moment-head">
+      <div>
+        <span class="md-moment-kicker">MD YOUR MOMENT · A LITTLE GIFT</span>
+        <h2>خلّي لحظتك<br><em>تحمل توقيعك.</em></h2>
+      </div>
+      <p class="md-moment-lead">اصنع صورة سينمائية خاصة بك، شاركها على قصتك، واحصل على فرصة الاستفادة من خصم 10% على أعمال MD Studio بعد مراجعة المشاركة.</p>
+    </div>
+    <div class="md-moment-layout">
+      <form class="md-moment-form" novalidate>
+        <label class="md-moment-label">رقم هاتفك العراقي
+          <input class="md-moment-input" id="mdMomentPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="078XXXXXXXX" required>
+        </label>
+        <div class="md-moment-label">صورتك الشخصية
+          <div class="md-moment-upload">
+            <strong>اختر صورة من جهازك</strong>
+            <small>أو التقط صورة بالكاميرا · JPG / PNG · حتى 12MB</small>
+            <input id="mdMomentPhoto" type="file" accept="image/*">
+            <div class="md-moment-actions">
+              <button class="md-moment-button secondary" type="button" id="mdMomentBrowse">اختيار صورة</button>
+              <button class="md-moment-button secondary" type="button" id="mdMomentCamera">فتح الكاميرا</button>
+            </div>
+          </div>
+        </div>
+        <div class="md-moment-preview" id="mdMomentPreview"><img id="mdMomentPreviewImage" alt="معاينة صورتك"></div>
+        <div class="md-moment-actions">
+          <button class="md-moment-button" id="mdMomentGenerate" type="submit">أنشئ صورتي</button>
+        </div>
+        <p class="md-moment-status" id="mdMomentStatus" role="status" aria-live="polite">اختر صورتك وأدخل رقم الهاتف للبدء.</p>
+        <p class="md-moment-note">باستخدامك الميزة، توافق على معالجة الصورة لإنشاء التصميم. لا تُرسل صورتك إلى خدمة الذكاء الاصطناعي إلا عند الضغط على «أنشئ صورتي». لا يوجد تحقق SMS في هذه المرحلة.</p>
+      </form>
+      <div class="md-moment-result" id="mdMomentResult">
+        <img id="mdMomentResultImage" alt="صورتك من MD Studio">
+        <div class="md-moment-actions">
+          <button class="md-moment-button" type="button" id="mdMomentDownload">حفظ الصورة</button>
+          <button class="md-moment-button secondary" type="button" id="mdMomentShare">مشاركة</button>
+        </div>
+        <a href="https://www.instagram.com/diwdecor/" target="_blank" rel="noopener">@diwdecor على Instagram</a>
+      </div>
+    </div>
+  </div>
+</section>
+\n<section class="statement">
   <div class="statement-image"></div><div class="statement-overlay"></div>
   <div class="statement-content"><span class="section-kicker light">THE MD APPROACH</span><h2>Every detail<br>has a <em>purpose.</em></h2><p>كل تفصيل له معنى. نصمم بعناية، وننفذ بإتقان، لنمنح كل مساحة هويتها الخاصة.</p></div>
   <span class="statement-side">DESIGN · DETAIL · DELIVERY</span>
@@ -178,6 +222,6 @@
 })();
 </script>
 
-<script src="app.js" defer></script>
+<script src="campaign/md-your-moment.js" defer></script>\n<script src="app.js" defer></script>
 </body>
 </html>
