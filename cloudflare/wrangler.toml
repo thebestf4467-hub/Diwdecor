@@ -1,0 +1,13 @@
+name = "md-your-moment"
+main = "worker.js"
+compatibility_date = "2026-12-17"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "DAILY_LIMITS"
+id = "REPLACE_WITH_FREE_KV_NAMESPACE_ID"
+
+[vars]
+DAILY_CAP = "10"
