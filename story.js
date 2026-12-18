@@ -9,6 +9,9 @@
   let photo = null;
   let objectUrl = null;
   const W = 1080, H = 1920;
+  const embedded = new URLSearchParams(location.search).has('embed');
+  const closeButton = document.getElementById('closeStory');
+  if (closeButton) closeButton.addEventListener('click', () => { if (embedded) parent.postMessage('md-story-close', '*'); else location.href='index.html'; });
 
   function roundedRect(x,y,w,h,r){
     ctx.beginPath(); ctx.roundRect(x,y,w,h,r);
@@ -78,11 +81,11 @@
     if(objectUrl)URL.revokeObjectURL(objectUrl);
     objectUrl=URL.createObjectURL(file);
     const img=new Image();
-    img.onload=()=>{photo=img;render();hint.classList.add('hidden');save.disabled=false;reset.disabled=false;feedback.textContent='تمت إضافة صورتك. يمكنك حفظ الستوري الآن.';};
+    img.onload=()=>{photo=img;render();hint.classList.add('hidden');save.disabled=false;reset.disabled=false;document.body.classList.add('has-photo');feedback.textContent='صورتك جاهزة للنشر. احفظها أو شاركها.';};
     img.onerror=()=>{feedback.textContent='تعذر فتح الصورة. جرّب صورة أخرى.';};
     img.src=objectUrl;
   });
-  reset.addEventListener('click',()=>{photo=null;input.value='';if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;render();hint.classList.remove('hidden');save.disabled=true;reset.disabled=true;feedback.textContent='تمت إزالة الصورة.';});
+  reset.addEventListener('click',()=>{photo=null;document.body.classList.remove('has-photo');input.value='';if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;render();hint.classList.remove('hidden');save.disabled=true;reset.disabled=true;feedback.textContent='تمت إزالة الصورة.';});
   save.addEventListener('click',async()=>{
     if(!photo)return;
     save.disabled=true;feedback.textContent='نجهّز صورتك بالحجم الكامل…';
