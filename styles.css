@@ -508,3 +508,24 @@ button:hover .arrow-icon {
   .story-invite p { font-size: 11px; }
   .story-invite-button { min-width: 165px; padding: 12px 17px; }
 }
+
+
+/* MD Story discount offer */
+.story-discount-offer {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 17px;
+  color: #8b6d42;
+}
+.story-discount-offer strong {
+  font: 600 clamp(18px, 2.5vw, 24px) Alexandria, sans-serif;
+}
+.story-discount-offer span {
+  color: #71685c;
+  font: 400 11px Alexandria, sans-serif;
+}
+@media(max-width:600px) {
+  .story-discount-offer { align-items: flex-start; flex-direction: column; gap: 3px; margin-top: 12px; }
+  .story-invite-button { max-width: 100%; }
+}
