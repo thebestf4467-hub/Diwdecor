@@ -2,12 +2,14 @@
   const canvas = document.getElementById('storyCanvas');
   const ctx = canvas.getContext('2d');
   const input = document.getElementById('photoInput');
-  const save = document.getElementById('saveStory');
+  const save = document.getElementById('shareStory');
+  const download = document.getElementById('saveStory');
   const reset = document.getElementById('resetPhoto');
   const hint = document.getElementById('previewHint');
   const feedback = document.getElementById('feedback');
   let photo = null;
   let objectUrl = null;
+  let preparedFile = null;
   const W = 1080, H = 1920;
   const embedded = new URLSearchParams(location.search).has('embed');
   const closeButton = document.getElementById('closeStory');
@@ -81,24 +83,32 @@
     if(objectUrl)URL.revokeObjectURL(objectUrl);
     objectUrl=URL.createObjectURL(file);
     const img=new Image();
-    img.onload=()=>{photo=img;render();hint.classList.add('hidden');save.disabled=false;reset.disabled=false;document.body.classList.add('has-photo');feedback.textContent='صورتك جاهزة للنشر. احفظها أو شاركها.';};
+    img.onload=()=>{photo=img;render();hint.classList.add('hidden');reset.disabled=false;document.body.classList.add('has-photo');feedback.textContent='صورتك جاهزة. اضغط «انشر على إنستغرام».';canvas.toBlob(blob=>{if(!blob){feedback.textContent='تعذر تجهيز الصورة. جرّب صورة أخرى.';return;}preparedFile=new File([blob],'MD-Studio-Story.png',{type:'image/png'});save.disabled=false;download.disabled=false;},'image/png');};
     img.onerror=()=>{feedback.textContent='تعذر فتح الصورة. جرّب صورة أخرى.';};
     img.src=objectUrl;
   });
-  reset.addEventListener('click',()=>{photo=null;document.body.classList.remove('has-photo');input.value='';if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;render();hint.classList.remove('hidden');save.disabled=true;reset.disabled=true;feedback.textContent='تمت إزالة الصورة.';});
+  reset.addEventListener('click',()=>{photo=null;preparedFile=null;document.body.classList.remove('has-photo');input.value='';if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;render();hint.classList.remove('hidden');save.disabled=true;download.disabled=true;reset.disabled=true;feedback.textContent='تمت إزالة الصورة.';});
   save.addEventListener('click',async()=>{
-    if(!photo)return;
-    save.disabled=true;feedback.textContent='نجهّز صورتك بالحجم الكامل…';
-    canvas.toBlob(async blob=>{
-      if(!blob){feedback.textContent='تعذر تجهيز الصورة. حاول مرة أخرى.';save.disabled=false;return;}
-      const file=new File([blob],'MD-Studio-Story.png',{type:'image/png'});
+    if(!preparedFile)return;
+    if(navigator.canShare&&navigator.canShare({files:[preparedFile]})&&navigator.share){
       try{
-        if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'MD Studio Story',text:'My moment with MD Studio'});feedback.textContent='تم تجهيز الستوري للمشاركة.';}
-        else{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='MD-Studio-Story.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);feedback.textContent='تم حفظ الستوري. افتحها من الصور وانشرها على إنستغرام.';}
-      }catch(err){if(err.name!=='AbortError')feedback.textContent='لم تكتمل المشاركة. جرّب زر الحفظ مرة أخرى.';}
-      save.disabled=false;
-    },'image/png');
+        await navigator.share({files:[preparedFile],title:'MD Studio Story',text:'قصتي مع MD Studio'});
+        feedback.textContent='إذا ظهر Instagram في قائمة المشاركة، اختره ثم أكمل نشر القصة.';
+      }catch(err){
+        if(err.name!=='AbortError')feedback.textContent='لم تكتمل المشاركة. يمكنك حفظ الصورة ثم رفعها إلى قصة إنستغرام.';
+      }
+    }else{
+      downloadStory();
+      feedback.textContent='تم حفظ الصورة. افتح إنستغرام واختر القصة لرفعها.';
+    }
   });
+  function downloadStory(){
+    if(!preparedFile)return;
+    const url=URL.createObjectURL(preparedFile);
+    const a=document.createElement('a');a.href=url;a.download='MD-Studio-Story.png';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }
+  download.addEventListener('click',downloadStory);
   render();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
 })();
