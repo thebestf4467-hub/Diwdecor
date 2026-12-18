@@ -466,3 +466,44 @@ button:hover .arrow-icon {
       linear-gradient(#171512,#171512);
   }
 }
+
+
+/* MD Story invitation — directly below the services panel */
+.story-invite {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 390px;
+  display: grid;
+  place-items: center;
+  padding: 78px 28px;
+  text-align: center;
+  border-top: 1px solid #c8a66a24;
+  border-bottom: 1px solid #c8a66a24;
+  background:
+    radial-gradient(ellipse 54% 90% at 50% 50%, rgba(200,166,106,.13), transparent 72%),
+    linear-gradient(135deg, #1c1914, #171512 55%, #201b14);
+}
+.story-invite-inner { position: relative; z-index: 2; width: min(100%, 620px); }
+.story-invite-kicker { color: #c8a66a; font: 9px Manrope, sans-serif; letter-spacing: 3px; }
+.story-invite h2 { margin: 24px 0 14px; color: #eee9df; font-size: clamp(38px, 5.5vw, 62px); line-height: 1.5; font-weight: 500; }
+.story-invite h2 em { color: #d5b477; font-style: normal; }
+.story-invite p { margin: 0 auto 27px; color: #bdb5a8; font-size: 13px; line-height: 2; }
+.story-invite-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 32px;
+  min-width: 205px; padding: 16px 23px; border: 1px solid #c8a66a;
+  background: #c8a66a; color: #191611; cursor: pointer;
+  font: 600 13px Alexandria, sans-serif; transition: .28s ease;
+}
+.story-invite-button:hover { background: #e1c38e; border-color: #e1c38e; transform: translateY(-3px); }
+.story-invite-button .arrow-icon { color: #191611; }
+.story-invite-mark {
+  position: absolute; z-index: 0; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  color: #eee9df; opacity: .025; font: 300 clamp(190px,35vw,390px)/1 Manrope,sans-serif;
+  letter-spacing: -.1em; pointer-events: none; user-select: none;
+}
+@media(max-width:600px) {
+  .story-invite { min-height: 350px; padding: 66px 24px; }
+  .story-invite h2 { font-size: clamp(38px, 10vw, 50px); }
+  .story-invite p { font-size: 12px; }
+}
