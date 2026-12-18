@@ -18,3 +18,17 @@ body.has-photo .story-feedback{position:fixed;z-index:9;bottom:calc(82px + env(s
 /* Instagram share is the primary action; image save remains secondary. */
 body.has-photo .story-actions .save-button{background:#33271f;color:#f5eee3}
 body.has-photo .story-actions .reset-button{background:#e8dfd1;color:#30251d!important}
+
+
+/* Make the photo placeholder an actual, accessible upload control. */
+.preview-hint { pointer-events:auto; inset:36% 0 auto; cursor:pointer; }
+.preview-upload-button {
+  width:66px;height:66px;border:1px solid #f6efe5;border-radius:50%;
+  display:grid;place-items:center;background:#33271f;color:#f5eee3;
+  font:300 42px/1 Manrope,sans-serif;cursor:pointer;
+  box-shadow:0 8px 24px #30251d30;transition:transform .2s,background .2s;
+}
+.preview-upload-button:active { transform:scale(.96); }
+.preview-hint b { color:#33271f;font-size:16px;font-weight:500;text-shadow:none; }
+.preview-hint small { color:#6e6254;font:10px Alexandria,sans-serif;letter-spacing:0;text-shadow:none; }
+.preview-hint.hidden { display:none; }
