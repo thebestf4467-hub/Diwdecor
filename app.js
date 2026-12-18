@@ -146,7 +146,7 @@
       { threshold: .12 }
     );
 
-    $(".reveal").forEach((el, index) => { el.style.setProperty("--md-reveal-delay", `${Math.min(index % 4, 3) * 95}ms`); observer.observe(el); });
+    $( ".reveal" ).forEach((el, index) => { el.style.setProperty("--md-reveal-delay", `${Math.min(index % 4, 3) * 95}ms`); observer.observe(el); });
   } else {
     $$(".reveal").forEach(el => el.classList.add("visible"));
   }
