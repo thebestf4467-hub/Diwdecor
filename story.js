@@ -35,35 +35,35 @@
     ctx.clearRect(0,0,W,H);
     // Quiet editorial layout: warm paper, a generous photo window and a clear offer.
     const bg=ctx.createLinearGradient(0,0,W,H);
-    bg.addColorStop(0,'#f5efe5');bg.addColorStop(.58,'#e9dfd0');bg.addColorStop(1,'#ded1bf');
+    bg.addColorStop(0,'#242019');bg.addColorStop(.58,'#171512');bg.addColorStop(1,'#100f0d');
     ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='#30251d';ctx.fillRect(0,0,W,18);
+    ctx.fillStyle='#c8a66a';ctx.fillRect(0,0,W,12);
     ctx.textAlign='center';
-    ctx.fillStyle='#30251d';ctx.font='500 132px Manrope, sans-serif';ctx.fillText('MD',540,190);
-    ctx.fillStyle='#6f5c47';ctx.font='500 30px Manrope, sans-serif';ctx.letterSpacing='12px';ctx.fillText('MD STUDIO',540,248);
-    ctx.fillStyle='#9b8465';ctx.font='400 20px Manrope, sans-serif';ctx.letterSpacing='7px';ctx.fillText('YOUR SPACE · YOUR STORY',540,310);
-    ctx.strokeStyle='#b69a70';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(170,355);ctx.lineTo(910,355);ctx.stroke();
+    ctx.fillStyle='#eee9df';ctx.font='500 132px Manrope, sans-serif';ctx.fillText('MD',540,190);
+    ctx.fillStyle='#c8a66a';ctx.font='500 30px Manrope, sans-serif';ctx.letterSpacing='12px';ctx.fillText('MD STUDIO',540,248);
+    ctx.fillStyle='#bdb6a9';ctx.font='400 20px Manrope, sans-serif';ctx.letterSpacing='7px';ctx.fillText('YOUR SPACE · YOUR STORY',540,310);
+    ctx.strokeStyle='#c8a66a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(170,355);ctx.lineTo(910,355);ctx.stroke();
 
     // Large, simple photo frame.
     const px=105,py=405,pw=870,ph=1010;
     ctx.save();roundedRect(px,py,pw,ph,28);ctx.clip();
-    ctx.fillStyle='#d4c7b5';ctx.fillRect(px,py,pw,ph);
+    ctx.fillStyle='#242019';ctx.fillRect(px,py,pw,ph);
     if(photo){drawCover(photo,px,py,pw,ph);const shade=ctx.createLinearGradient(0,py+ph*.65,0,py+ph);shade.addColorStop(0,'#241b1400');shade.addColorStop(1,'#241b1430');ctx.fillStyle=shade;ctx.fillRect(px,py,pw,ph);}
     else{
-      const g=ctx.createLinearGradient(px,py,px+pw,py+ph);g.addColorStop(0,'#ded3c4');g.addColorStop(1,'#c7b8a5');ctx.fillStyle=g;ctx.fillRect(px,py,pw,ph);
+      const g=ctx.createLinearGradient(px,py,px+pw,py+ph);g.addColorStop(0,'#30291f');g.addColorStop(1,'#171512');ctx.fillStyle=g;ctx.fillRect(px,py,pw,ph);
     }
     ctx.restore();
-    ctx.strokeStyle='#f8f2e9';ctx.lineWidth=8;roundedRect(px,py,pw,ph,28);ctx.stroke();
+    ctx.strokeStyle='#c8a66a';ctx.lineWidth=8;roundedRect(px,py,pw,ph,28);ctx.stroke();
 
     // Distinct discount strip, never covering the photo.
-    ctx.fillStyle='#30251d';roundedRect(105,1470,870,190,18);ctx.fill();
-    ctx.fillStyle='#d9c29c';ctx.font='500 42px Alexandria, sans-serif';ctx.fillText('احصل على خصم',540,1535);
-    ctx.fillStyle='#f4e8d2';ctx.font='600 112px Manrope, sans-serif';ctx.fillText('10%',540,1635);
+    ctx.fillStyle='#c8a66a';roundedRect(105,1470,870,190,18);ctx.fill();
+    ctx.fillStyle='#171512';ctx.font='500 42px Alexandria, sans-serif';ctx.fillText('احصل على خصم',540,1535);
+    ctx.fillStyle='#171512';ctx.font='600 112px Manrope, sans-serif';ctx.fillText('10%',540,1635);
 
-    ctx.fillStyle='#49392c';ctx.font='500 36px Manrope, sans-serif';ctx.letterSpacing='5px';ctx.fillText('@diwdecor',540,1750);
+    ctx.fillStyle='#eee9df';ctx.font='500 36px Manrope, sans-serif';ctx.letterSpacing='5px';ctx.fillText('@diwdecor',540,1750);
     ctx.strokeStyle='#b69a70';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(260,1785);ctx.lineTo(820,1785);ctx.stroke();
-    ctx.fillStyle='#887762';ctx.font='400 21px Manrope, sans-serif';ctx.letterSpacing='4px';ctx.fillText('DESIGN · DETAIL · DELIVERY',540,1840);
-    ctx.fillStyle='#9b8b76';ctx.font='400 17px Manrope, sans-serif';ctx.letterSpacing='2px';ctx.fillText('MOHAMMAD AL-BAAJ  /  IRAQ',540,1880);
+    ctx.fillStyle='#c8a66a';ctx.font='400 21px Manrope, sans-serif';ctx.letterSpacing='4px';ctx.fillText('DESIGN · DETAIL · DELIVERY',540,1840);
+    ctx.fillStyle='#aaa092';ctx.font='400 17px Manrope, sans-serif';ctx.letterSpacing='2px';ctx.fillText('MOHAMMAD AL-BAAJ  /  IRAQ',540,1880);
   }
   const previewUpload=document.getElementById('previewUpload');
   if(previewUpload) previewUpload.addEventListener('click',()=>input.click());
