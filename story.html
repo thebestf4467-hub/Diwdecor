@@ -12,22 +12,23 @@
 </head>
 <body>
 <header class="story-header">
-  <a class="story-back" href="index.html" aria-label="العودة للموقع">← <span>MD STUDIO</span></a>
+  <button class="story-back story-close" id="closeStory" type="button" aria-label="إغلاق">× <span>إغلاق</span></button>
   <span class="story-step">YOUR MOMENT / 01</span>
 </header>
 <main class="story-layout">
   <section class="story-copy">
     <p class="eyebrow">A LITTLE MD SIGNATURE</p>
     <h1>خلّ قصتك<br><em>تحمل توقيع MD.</em></h1>
-    <p class="intro">أضف صورتك، وشاهدها داخل تصميم MD الخاص بك. احفظ الستوري وشاركها على إنستغرام.</p>
+    <p class="intro">أضف صورتك، وشاهدها داخل تصميم MD الخاص بك. جهّزها وشاركها على إنستغرام.</p>
     <label class="upload-control" for="photoInput"><span class="upload-icon">＋</span><span><b>اختر صورتك</b><small>JPG أو PNG · تتم المعالجة على جهازك</small></span></label>
     <input id="photoInput" type="file" accept="image/*" capture="user">
     <div class="story-actions">
-      <button id="saveStory" class="save-button" disabled>حفظ الستوري <span>↗</span></button>
+      <button id="shareStory" class="save-button" disabled>انشر على إنستغرام <span>↗</span></button>
+      <button id="saveStory" class="reset-button" disabled>حفظ الصورة</button>
       <button id="resetPhoto" class="reset-button" disabled>تغيير الصورة</button>
     </div>
     <p class="privacy-note"><i></i> خصوصيتك محفوظة — لا يتم رفع الصورة إلى أي خادم.</p>
-    <p class="story-feedback" id="feedback" role="status" aria-live="polite"></p>
+    <p class="story-feedback" id="feedback" role="status" aria-live="polite">قد تظهر قائمة مشاركة الهاتف؛ اختر Instagram إذا كان متاحاً. وإذا لم يظهر، احفظ الصورة وارفعها من تطبيق إنستغرام.</p>
   </section>
   <section class="preview-column" aria-label="معاينة الستوري">
     <div class="preview-frame">

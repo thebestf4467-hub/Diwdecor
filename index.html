@@ -14,6 +14,20 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="styles.css">
 <link rel="preload" as="image" href="assets/hero-interior.png" fetchpriority="high">
+<style>
+.story-nav-trigger{appearance:none;background:transparent;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.desktop-nav .story-nav-trigger{white-space:nowrap}
+.mobile-menu .story-nav-trigger{display:block;text-align:right;width:100%;padding:12px 0}
+.md-story-modal{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .28s ease,visibility .28s ease}
+.md-story-modal.is-open{visibility:visible;opacity:1;pointer-events:auto}
+.md-story-modal-backdrop{position:absolute;inset:0;background:#090807d9;backdrop-filter:blur(12px)}
+.md-story-modal-panel{position:relative;width:min(940px,calc(100vw - 34px));height:min(900px,calc(100dvh - 34px));overflow:hidden;background:#e8dfd1;border:1px solid #c5a36b55;box-shadow:0 30px 100px #0008;transform:translateY(18px) scale(.985);transition:transform .32s ease}
+.md-story-modal.is-open .md-story-modal-panel{transform:translateY(0) scale(1)}
+.md-story-modal-close{position:absolute;z-index:10;top:10px;left:10px;width:38px;height:38px;border:1px solid #b69a70;background:#211a15;color:#f3e8d7;border-radius:50%;font:26px Manrope,sans-serif;cursor:pointer}
+.md-story-frame{width:100%;height:100%;border:0;display:block;background:#e8dfd1}
+body.md-story-modal-open{overflow:hidden}
+@media(max-width:760px){.md-story-modal-panel{width:100vw;height:100dvh;border:0}.md-story-modal-close{top:max(12px,env(safe-area-inset-top));left:12px}.desktop-nav .story-nav-trigger{display:none}}
+</style>
 </head>
 <body>
 <div class="md-welcome-intro" id="mdWelcomeIntro" role="status" aria-label="MD Studio">
@@ -51,13 +65,13 @@
     <span class="brand-mark"><i></i>MD</span>
   </a>
   <nav class="desktop-nav" aria-label="Main navigation">
-    <a href="#home">الرئيسية</a><a href="#philosophy">فلسفتنا</a><a href="#work">المشاريع</a><a href="#services">الخدمات</a><a href="story.html">قصتك مع MD</a><a href="#contact">تواصل</a>
+    <a href="#home">الرئيسية</a><a href="#philosophy">فلسفتنا</a><a href="#work">المشاريع</a><a href="#services">الخدمات</a><button class="story-nav-trigger" type="button" data-open-story>قصتك مع MD</button><a href="#contact">تواصل</a>
   </nav>
   <a class="header-cta" href="#contact">ابدأ مشروعك <span class="arrow-icon" aria-hidden="true"></span></a>
   <button class="menu-toggle" aria-label="فتح القائمة" aria-expanded="false"><span></span><span></span></button>
 </header>
 <div class="mobile-menu" aria-hidden="true">
-  <a href="#home">الرئيسية</a><a href="#philosophy">فلسفتنا</a><a href="#work">المشاريع</a><a href="#services">الخدمات</a><a href="story.html">قصتك مع MD</a><a href="#contact">تواصل</a>
+  <a href="#home">الرئيسية</a><a href="#philosophy">فلسفتنا</a><a href="#work">المشاريع</a><a href="#services">الخدمات</a><button class="story-nav-trigger" type="button" data-open-story>قصتك مع MD</button><a href="#contact">تواصل</a>
   <small>DESIGN · DETAIL · DELIVERY</small>
 </div>
 
@@ -132,6 +146,7 @@
 </section>
 </main>
 
+<div class="md-story-modal" id="mdStoryModal" aria-hidden="true"><div class="md-story-modal-backdrop" data-close-story></div><section class="md-story-modal-panel" role="dialog" aria-modal="true" aria-label="قصتك مع MD"><button class="md-story-modal-close" type="button" data-close-story aria-label="إغلاق">×</button><iframe class="md-story-frame" src="story.html?embed=1" title="قصتك مع MD"></iframe></section></div>
 <div class="admin-entry" id="adminEntry" aria-live="polite"></div>
 <div class="admin-panel" id="adminPanel" aria-hidden="true">
   <div class="admin-panel-head">
@@ -180,6 +195,17 @@
 })();
 </script>
 
+<script>
+(() => {
+ const modal=document.getElementById('mdStoryModal');
+ const open=()=>{modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.classList.add('md-story-modal-open');};
+ const close=()=>{modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('md-story-modal-open');};
+ document.querySelectorAll('[data-open-story]').forEach(button=>button.addEventListener('click',open));
+ modal.querySelectorAll('[data-close-story]').forEach(button=>button.addEventListener('click',close));
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal.classList.contains('is-open'))close();});
+ window.addEventListener('message',event=>{if(event.data==='md-story-close')close();});
+})();
+</script>
 <script src="app.js" defer></script>
 </body>
 </html>
