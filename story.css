@@ -14,3 +14,7 @@ body.has-photo .reset-button{background:#e8dfd1;color:#30251d!important;border:0
 body.has-photo .privacy-note{display:none}
 body.has-photo .story-feedback{position:fixed;z-index:9;bottom:calc(82px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#f3eadb;text-shadow:0 1px 5px #000}
 @media(max-width:760px){body.has-photo .preview-column{padding:8px 6px 104px}body.has-photo .preview-frame{height:100%;width:auto}}
+
+/* Instagram share is the primary action; image save remains secondary. */
+body.has-photo .story-actions .save-button{background:#33271f;color:#f5eee3}
+body.has-photo .story-actions .reset-button{background:#e8dfd1;color:#30251d!important}
