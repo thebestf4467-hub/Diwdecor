@@ -146,7 +146,7 @@
       { threshold: .12 }
     );
 
-    $$(".reveal").forEach(el => observer.observe(el));
+    $(".reveal").forEach((el, index) => { el.style.setProperty("--md-reveal-delay", `${Math.min(index % 4, 3) * 95}ms`); observer.observe(el); });
   } else {
     $$(".reveal").forEach(el => el.classList.add("visible"));
   }
@@ -529,6 +529,62 @@
       row.append(thumb, info, edit, remove);
       list.appendChild(row);
     });
+  }
+
+
+  // Architectural motion: project reveals and restrained desktop parallax.
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  let projectMotionObserver = null;
+
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    projectMotionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in-view");
+        projectMotionObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.14, rootMargin: "0px 0px -5% 0px" });
+  }
+
+  function observeProjectMotion() {
+    if (!grid || reduceMotion) return;
+    $(".project-card", grid).forEach((card, index) => {
+      if (card.classList.contains("md-motion-ready")) return;
+      card.classList.add("md-motion-ready");
+      card.style.setProperty("--md-card-delay", `${Math.min(index, 3) * 110}ms`);
+      if (projectMotionObserver) projectMotionObserver.observe(card);
+      else card.classList.add("is-in-view");
+    });
+  }
+
+  if (grid) {
+    const projectGridObserver = new MutationObserver(observeProjectMotion);
+    projectGridObserver.observe(grid, { childList: true });
+  }
+
+  if (!reduceMotion && finePointer) {
+    const depthLayers = [
+      { element: $(".hero-image"), factor: 0.12 },
+      { element: $(".statement-image"), factor: 0.075 }
+    ].filter(item => item.element);
+    let motionFrame = false;
+    const updateDepth = () => {
+      const viewportHeight = window.innerHeight || 1;
+      depthLayers.forEach(({ element, factor }) => {
+        const rect = element.parentElement.getBoundingClientRect();
+        const offset = (rect.top + rect.height / 2 - viewportHeight / 2) * factor;
+        element.style.setProperty("--md-parallax-y", `${Math.max(-34, Math.min(34, offset))}px`);
+      });
+      motionFrame = false;
+    };
+    window.addEventListener("scroll", () => {
+      if (motionFrame) return;
+      motionFrame = true;
+      requestAnimationFrame(updateDepth);
+    }, { passive: true });
+    window.addEventListener("resize", updateDepth, { passive: true });
+    updateDepth();
   }
 
   loadWorks();
