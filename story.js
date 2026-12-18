@@ -33,50 +33,41 @@
   }
   function render(){
     ctx.clearRect(0,0,W,H);
-    const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#f2eadf');bg.addColorStop(.52,'#e6dccd');bg.addColorStop(1,'#d6c9b7');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-    const glow=ctx.createRadialGradient(780,420,20,780,420,900);glow.addColorStop(0,'#fff8e9a8');glow.addColorStop(1,'#fff8e900');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-    // Architectural timber fins
-    for(let i=0;i<13;i++){const x=24+i*19;ctx.fillStyle=i%3===0?'#6b5140':'#98775a';ctx.globalAlpha=.55;ctx.fillRect(x,0,5,H);ctx.globalAlpha=1;ctx.fillStyle='#fff4df';ctx.globalAlpha=.24;ctx.fillRect(x+5,0,2,H);ctx.globalAlpha=1;}
-    // Stone side panel
-    ctx.fillStyle='#c8b9a5';ctx.globalAlpha=.34;ctx.fillRect(875,0,205,H);ctx.globalAlpha=1;
-    for(let i=0;i<7;i++){ctx.strokeStyle='#fff8eb';ctx.globalAlpha=.18;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(890+i*28,0);ctx.lineTo(910+i*28,H);ctx.stroke();}ctx.globalAlpha=1;
-    // Brand
-    ctx.textAlign='center';ctx.fillStyle='#382a20';ctx.font='300 164px Manrope, sans-serif';ctx.fillText('MD',540,205);
-    ctx.fillStyle='#493a2d';ctx.font='500 42px Manrope, sans-serif';ctx.letterSpacing='14px';ctx.fillText('MD STUDIO',540,270);
-    ctx.fillStyle='#8d795f';ctx.font='400 22px Manrope, sans-serif';ctx.letterSpacing='8px';ctx.fillText('INTERIOR DESIGN',540,315);
-    ctx.strokeStyle='#b69a70';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(290,345);ctx.lineTo(790,345);ctx.stroke();
-    // Photo arch
-    const px=150,py=395,pw=780,ph=1010;
-    ctx.save();roundedRect(px,py,pw,ph,210);ctx.clip();
-    ctx.fillStyle='#c7b8a7';ctx.fillRect(px,py,pw,ph);
-    if(photo){drawCover(photo,px,py,pw,ph);const shade=ctx.createLinearGradient(0,py+ph*.55,0,py+ph);shade.addColorStop(0,'#2b211000');shade.addColorStop(1,'#2b211044');ctx.fillStyle=shade;ctx.fillRect(px,py,pw,ph);}
+    // Quiet editorial layout: warm paper, a generous photo window and a clear offer.
+    const bg=ctx.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0,'#f5efe5');bg.addColorStop(.58,'#e9dfd0');bg.addColorStop(1,'#ded1bf');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#30251d';ctx.fillRect(0,0,W,18);
+    ctx.textAlign='center';
+    ctx.fillStyle='#30251d';ctx.font='500 132px Manrope, sans-serif';ctx.fillText('MD',540,190);
+    ctx.fillStyle='#6f5c47';ctx.font='500 30px Manrope, sans-serif';ctx.letterSpacing='12px';ctx.fillText('MD STUDIO',540,248);
+    ctx.fillStyle='#9b8465';ctx.font='400 20px Manrope, sans-serif';ctx.letterSpacing='7px';ctx.fillText('YOUR SPACE · YOUR STORY',540,310);
+    ctx.strokeStyle='#b69a70';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(170,355);ctx.lineTo(910,355);ctx.stroke();
+
+    // Large, simple photo frame.
+    const px=105,py=405,pw=870,ph=1010;
+    ctx.save();roundedRect(px,py,pw,ph,28);ctx.clip();
+    ctx.fillStyle='#d4c7b5';ctx.fillRect(px,py,pw,ph);
+    if(photo){drawCover(photo,px,py,pw,ph);const shade=ctx.createLinearGradient(0,py+ph*.65,0,py+ph);shade.addColorStop(0,'#241b1400');shade.addColorStop(1,'#241b1430');ctx.fillStyle=shade;ctx.fillRect(px,py,pw,ph);}
     else{
-      const pgrad=ctx.createLinearGradient(px,py,px+pw,py+ph);pgrad.addColorStop(0,'#d5cabb');pgrad.addColorStop(1,'#bcae9d');ctx.fillStyle=pgrad;ctx.fillRect(px,py,pw,ph);
-      ctx.strokeStyle='#f6efe5';ctx.lineWidth=3;ctx.setLineDash([13,13]);roundedRect(px+38,py+38,pw-76,ph-76,170);ctx.stroke();ctx.setLineDash([]);
+      const g=ctx.createLinearGradient(px,py,px+pw,py+ph);g.addColorStop(0,'#ded3c4');g.addColorStop(1,'#c7b8a5');ctx.fillStyle=g;ctx.fillRect(px,py,pw,ph);
     }
     ctx.restore();
-    // Arch outline and light
-    ctx.strokeStyle='#f8efdf';ctx.lineWidth=13;roundedRect(px,py,pw,ph,210);ctx.stroke();
-    ctx.strokeStyle='#b69a70';ctx.lineWidth=3;roundedRect(px+17,py+17,pw-34,ph-34,195);ctx.stroke();
-    // lower stone shelf
-    ctx.fillStyle='#cbbba6';ctx.fillRect(0,1415,W,18);ctx.fillStyle='#f5eee3';ctx.fillRect(0,1415,W,5);
-    // Olive arrangement at lower left
-    ctx.fillStyle='#b7a58e';roundedRect(70,1310,120,160,26);ctx.fill();
-    for(let i=0;i<7;i++){const a=-1.1+i*.34;drawLeaf(130+Math.cos(a)*62,1300-Math.sin(a)*105,a-.35,.9+(i%2)*.15);}
-    // Discount plaque
-    ctx.save();ctx.translate(725,1475);ctx.rotate(-.045);
-    ctx.shadowColor='#58432c35';ctx.shadowBlur=28;ctx.shadowOffsetY=14;
-    ctx.fillStyle='#3a2c22';roundedRect(-260,-108,520,220,38);ctx.fill();ctx.shadowColor='transparent';
-    ctx.strokeStyle='#c2a578';ctx.lineWidth=4;roundedRect(-248,-96,496,196,30);ctx.stroke();
-    ctx.textAlign='center';ctx.fillStyle='#dfc69e';ctx.font='500 43px Alexandria, sans-serif';ctx.fillText('احصل على خصم',0,-28);
-    ctx.fillStyle='#f0dfc0';ctx.font='600 112px Manrope, sans-serif';ctx.fillText('10%',0,83);
-    ctx.restore();
-    // Bottom signature
-    ctx.textAlign='center';ctx.fillStyle='#49392c';ctx.font='500 39px Manrope, sans-serif';ctx.fillText('@diwdecor',540,1740);
-    ctx.strokeStyle='#b69a70';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(260,1725);ctx.lineTo(390,1725);ctx.moveTo(690,1725);ctx.lineTo(820,1725);ctx.stroke();
-    ctx.fillStyle='#887762';ctx.font='400 22px Manrope, sans-serif';ctx.letterSpacing='5px';ctx.fillText('DESIGN · DETAIL · DELIVERY',540,1800);
-    ctx.fillStyle='#9b8b76';ctx.font='400 18px Manrope, sans-serif';ctx.fillText('MOHAMMAD AL-BAAJ  /  IRAQ',540,1850);
+    ctx.strokeStyle='#f8f2e9';ctx.lineWidth=8;roundedRect(px,py,pw,ph,28);ctx.stroke();
+
+    // Distinct discount strip, never covering the photo.
+    ctx.fillStyle='#30251d';roundedRect(105,1470,870,190,18);ctx.fill();
+    ctx.fillStyle='#d9c29c';ctx.font='500 42px Alexandria, sans-serif';ctx.fillText('احصل على خصم',540,1535);
+    ctx.fillStyle='#f4e8d2';ctx.font='600 112px Manrope, sans-serif';ctx.fillText('10%',540,1635);
+
+    ctx.fillStyle='#49392c';ctx.font='500 36px Manrope, sans-serif';ctx.letterSpacing='5px';ctx.fillText('@diwdecor',540,1750);
+    ctx.strokeStyle='#b69a70';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(260,1785);ctx.lineTo(820,1785);ctx.stroke();
+    ctx.fillStyle='#887762';ctx.font='400 21px Manrope, sans-serif';ctx.letterSpacing='4px';ctx.fillText('DESIGN · DETAIL · DELIVERY',540,1840);
+    ctx.fillStyle='#9b8b76';ctx.font='400 17px Manrope, sans-serif';ctx.letterSpacing='2px';ctx.fillText('MOHAMMAD AL-BAAJ  /  IRAQ',540,1880);
   }
+  const previewUpload=document.getElementById('previewUpload');
+  if(previewUpload) previewUpload.addEventListener('click',()=>input.click());
+  hint.addEventListener('click',()=>input.click());
   input.addEventListener('change',()=>{
     const file=input.files&&input.files[0];if(!file)return;
     if(!file.type.startsWith('image/')){feedback.textContent='يرجى اختيار ملف صورة صالح.';return;}
