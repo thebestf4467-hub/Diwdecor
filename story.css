@@ -39,3 +39,31 @@ body:not(.has-photo) .preview-column { display:none; }
 body:not(.has-photo) .story-layout { grid-template-columns:minmax(280px, 1fr); justify-content:center; }
 body:not(.has-photo) .story-copy { margin-inline:auto; width:min(100%,560px); }
 body:not(.has-photo) .upload-control { min-height:92px; }
+
+
+/* MD Studio identity refresh — charcoal, warm gold, architectural restraint */
+:root{--ink:#eee9df;--muted:#aaa092;--gold:#c8a66a;--paper:#171512;--line:#4a4032}
+html,body{background:#171512;color:#eee9df}
+body{background:radial-gradient(ellipse at 70% 8%,#30291f 0,transparent 42%),#171512;color:#eee9df}
+.story-header{border-bottom:1px solid #c8a66a35;background:#171512}
+.story-back,.story-step,.eyebrow,.preview-caption{color:#c8a66a}
+.story-copy h1{color:#eee9df}.story-copy h1 em{color:#d5b477}
+.intro,.privacy-note,.story-feedback{color:#bdb6a9}
+.upload-control{background:#211e19;border:1px solid #8c7148;color:#eee9df}
+.upload-control:hover{background:#29241d;border-color:#d5b477}
+.upload-icon{background:#c8a66a;color:#171512;border:0}
+.upload-control small{color:#aaa092}
+.preview-frame{background:#171512;box-shadow:0 24px 70px #0009,0 0 0 1px #c8a66a55}
+.preview-hint b,.preview-hint small{color:#eee9df}
+.preview-upload-button{background:#c8a66a;color:#171512;border-color:#c8a66a}
+.save-button{background:#c8a66a;color:#171512;font-weight:600}
+.save-button span{color:#171512}.reset-button{background:transparent;border:1px solid #8c7148!important;color:#e5d7bf}
+body.has-photo{background:#100f0d}
+body.has-photo .story-copy{display:block;position:static}
+body.has-photo .story-actions{position:fixed;z-index:30;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:10px;background:#171512ed;border:1px solid #c8a66a66;box-shadow:0 12px 40px #0009}
+body.has-photo .story-actions button{display:flex!important;visibility:visible!important;opacity:1!important;height:52px;padding:0 14px;align-items:center;justify-content:center;white-space:nowrap}
+body.has-photo .story-actions .save-button{background:#c8a66a;color:#171512;min-width:0}
+body.has-photo .story-actions .reset-button{background:#29241d;color:#eee9df!important;border:1px solid #8c7148!important}
+body.has-photo .story-feedback{display:block;position:fixed;z-index:31;bottom:calc(84px + env(safe-area-inset-bottom));left:10px;right:10px;text-align:center;color:#eee9df;font-size:10px}
+body.has-photo .preview-column{z-index:10}
+@media(max-width:520px){body.has-photo .story-actions{left:8px;right:8px;gap:6px;padding:8px}body.has-photo .story-actions button{font-size:10px;padding:0 8px;height:48px}body.has-photo .story-actions .save-button{font-size:11px}}
