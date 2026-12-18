@@ -51,7 +51,7 @@
     <span class="brand-mark"><i></i>MD</span>
   </a>
   <nav class="desktop-nav" aria-label="Main navigation">
-    <a href="#home">الرئيسية</a><a href="#philosophy">فلسفتنا</a><a href="#work">المشاريع</a><a href="#services">الخدمات</a><a href="story.html">قصتك مع MD</a><a href="#contact">تواصل</a>
+    <a href="#home">الرئيسية</a><a href="#philosophy">فلسفتنا</a><a href="#work">المشاريع</a><a href="#services">الخدمات</a><button class="story-nav-trigger" type="button" data-open-story>قصتك مع MD</button><a href="#contact">تواصل</a>
   </nav>
   <a class="header-cta" href="#contact">ابدأ مشروعك <span class="arrow-icon" aria-hidden="true"></span></a>
   <button class="menu-toggle" aria-label="فتح القائمة" aria-expanded="false"><span></span><span></span></button>
@@ -132,6 +132,7 @@
 </section>
 </main>
 
+<div class="md-story-modal" id="mdStoryModal" aria-hidden="true"><div class="md-story-modal-backdrop" data-close-story></div><section class="md-story-modal-panel" role="dialog" aria-modal="true" aria-label="قصتك مع MD"><button class="md-story-modal-close" type="button" data-close-story aria-label="إغلاق">×</button><iframe class="md-story-frame" src="story.html?embed=1" title="قصتك مع MD"></iframe></section></div>
 <div class="admin-entry" id="adminEntry" aria-live="polite"></div>
 <div class="admin-panel" id="adminPanel" aria-hidden="true">
   <div class="admin-panel-head">
@@ -180,6 +181,17 @@
 })();
 </script>
 
+<script>
+(() => {
+ const modal=document.getElementById('mdStoryModal');
+ const open=()=>{modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.classList.add('md-story-modal-open');};
+ const close=()=>{modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('md-story-modal-open');};
+ document.querySelectorAll('[data-open-story]').forEach(button=>button.addEventListener('click',open));
+ modal.querySelectorAll('[data-close-story]').forEach(button=>button.addEventListener('click',close));
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal.classList.contains('is-open'))close();});
+ window.addEventListener('message',event=>{if(event.data==='md-story-close')close();});
+})();
+</script>
 <script src="app.js" defer></script>
 </body>
 </html>
