@@ -68,7 +68,7 @@
     ctx.shadowColor='#58432c35';ctx.shadowBlur=28;ctx.shadowOffsetY=14;
     ctx.fillStyle='#3a2c22';roundedRect(-260,-108,520,220,38);ctx.fill();ctx.shadowColor='transparent';
     ctx.strokeStyle='#c2a578';ctx.lineWidth=4;roundedRect(-248,-96,496,196,30);ctx.stroke();
-    ctx.textAlign='center';ctx.fillStyle='#dfc69e';ctx.font='500 43px Alexandria, sans-serif';ctx.fillText('خصم',0,-28);
+    ctx.textAlign='center';ctx.fillStyle='#dfc69e';ctx.font='500 43px Alexandria, sans-serif';ctx.fillText('احصل على خصم',0,-28);
     ctx.fillStyle='#f0dfc0';ctx.font='600 112px Manrope, sans-serif';ctx.fillText('10%',0,83);
     ctx.restore();
     // Bottom signature
