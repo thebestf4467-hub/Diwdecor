@@ -13,7 +13,7 @@
       "زيارة جديدة لموقع MD Studio",
       `الصفحة: ${location.pathname}`,
       `الوقت: ${new Date().toLocaleString("ar-IQ", { timeZone:"Asia/Baghdad" })}`
-    ].join("\\n");
+    ].join("\n");
     fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=UTF-8" },
