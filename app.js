@@ -6,6 +6,25 @@
   // غيّر هذه العبارة قبل النشر. هذه بوابة واجهة فقط وليست بديلاً عن صلاحيات Firebase.
   const ADMIN_PASSWORD = "1999@";
 
+  // إشعار ntfy عند كل تحميل للموقع، دون تخزين يمنع الزيارات المتكررة.
+  const NTFY_TOPIC = "md-login-7x2k";
+  function notifyNtfyVisit() {
+    const message = [
+      "زيارة جديدة لموقع MD Studio",
+      `الصفحة: ${location.pathname}`,
+      `الوقت: ${new Date().toLocaleString("ar-IQ", { timeZone:"Asia/Baghdad" })}`
+    ].join("\\n");
+    fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: message,
+      mode: "cors",
+      keepalive: true
+    }).then(response => {
+      if (!response.ok) throw new Error(`ntfy HTTP ${response.status}`);
+    }).catch(error => console.warn("ntfy visit notification failed:", error));
+  }
+
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const header = $(".site-header");
@@ -324,5 +343,6 @@
     });
   }
 
+  notifyNtfyVisit();
   loadWorks();
 })();
