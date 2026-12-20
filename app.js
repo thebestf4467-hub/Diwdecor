@@ -14,16 +14,21 @@
       `الصفحة: ${location.pathname}`,
       `الوقت: ${new Date().toLocaleString("ar-IQ", { timeZone:"Asia/Baghdad" })}`
     ].join("\n");
-    fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+    const endpoint = `https://ntfy.sh/${NTFY_TOPIC}`;
+    const payload = new Blob([message], { type: "text/plain;charset=UTF-8" });
+    // Beacon avoids waiting for a cross-origin response while the visitor navigates away.
+    if (navigator.sendBeacon && navigator.sendBeacon(endpoint, payload)) return;
+    // no-cors permits the simple text/plain POST without requiring response CORS access.
+    fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=UTF-8" },
       body: message,
-      mode: "cors",
+      mode: "no-cors",
       keepalive: true
-    }).then(response => {
-      if (!response.ok) throw new Error(`ntfy HTTP ${response.status}`);
     }).catch(error => console.warn("ntfy visit notification failed:", error));
   }
+
+  notifyNtfyVisit();
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -343,6 +348,5 @@
     });
   }
 
-  notifyNtfyVisit();
   loadWorks();
 })();
