@@ -87,8 +87,7 @@
     ctx.fillStyle = '#e2bd7b'; ctx.font = '500 132px Manrope, sans-serif';
     ctx.fillText('MD', 1000, 168);
     ctx.shadowBlur = 0;
-    ctx.fillStyle = '#f2dfb9'; ctx.font = '500  thirtypx Manrope, sans-serif';
-    ctx.font = '500 31px Manrope, sans-serif';
+    ctx.fillStyle = '#f2dfb9'; ctx.font = '500 31px Manrope, sans-serif';
     ctx.fillText('M D   S T U D I O', 1000, 218);
     ctx.fillStyle = '#cdbb9c'; ctx.font = '400 17px Manrope, sans-serif';
     ctx.fillText('MOHAMMAD AL-BAAJ', 1000, 252);
