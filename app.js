@@ -9,23 +9,23 @@
   // إشعار ntfy عند كل تحميل للموقع، دون تخزين يمنع الزيارات المتكررة.
   const NTFY_TOPIC = "md-login-7x2k";
   function notifyNtfyVisit() {
-    const message = [
-      "زيارة جديدة لموقع MD Studio",
-      `الصفحة: ${location.pathname}`,
-      `الوقت: ${new Date().toLocaleString("ar-IQ", { timeZone:"Asia/Baghdad" })}`
-    ].join("\n");
-    const endpoint = `https://ntfy.sh/${NTFY_TOPIC}`;
-    const payload = new Blob([message], { type: "text/plain;charset=UTF-8" });
-    // Beacon avoids waiting for a cross-origin response while the visitor navigates away.
+    const endpoint = "https://script.google.com/macros/s/AKfycbwZd-CX8pgSqYoPe49VW4LsuTOiZPYcaRYH2X7jf7BBhSPZDgisoSd_uBiHfhssqmkY/exec";
+    const data = {
+      page: location.pathname,
+      time: new Date().toLocaleString("ar-IQ", { timeZone: "Asia/Baghdad" }),
+      visitId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2))
+    };
+    const payload = new Blob([JSON.stringify(data)], { type: "text/plain;charset=UTF-8" });
+
+    // Send to the Google Apps Script gateway; it forwards the notification to ntfy.
     if (navigator.sendBeacon && navigator.sendBeacon(endpoint, payload)) return;
-    // no-cors permits the simple text/plain POST without requiring response CORS access.
+
     fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "text/plain;charset=UTF-8" },
-      body: message,
+      body: payload,
       mode: "no-cors",
       keepalive: true
-    }).catch(error => console.warn("ntfy visit notification failed:", error));
+    }).catch(error => console.warn("MD Decor notification gateway failed:", error));
   }
 
   notifyNtfyVisit();
