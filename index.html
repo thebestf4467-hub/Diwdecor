@@ -10,22 +10,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-
-<style>
-/* MD Story & offer launcher */
-.md-story-launcher{position:fixed;z-index:80;left:22px;bottom:24px;display:flex;align-items:center;gap:12px;padding:13px 19px;border:1px solid #d1b477;background:linear-gradient(135deg,#d7b978,#b58d4e);color:#171512;box-shadow:0 12px 34px #0005;border-radius:3px;font:600 12px Alexandria,sans-serif;cursor:pointer;transition:transform .25s,box-shadow .25s}
-.md-story-launcher:hover{transform:translateY(-3px);box-shadow:0 16px 38px #0006}
-.md-story-launcher-mark{display:grid;place-items:center;width:30px;height:30px;border:1px solid #17151266;border-radius:50%;font:500 15px Manrope,sans-serif}
-.md-story-launcher-copy{display:grid;gap:3px;text-align:right}.md-story-launcher-copy small{font:500 9px Manrope,sans-serif;letter-spacing:1px;opacity:.76}
-.md-story-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:22px;background:#080706d9;backdrop-filter:blur(9px)}
-.md-story-overlay.is-open{display:flex;animation:mdStoryFade .22s ease-out}
-.md-story-dialog{position:relative;width:min(1180px,100%);height:min(900px,calc(100dvh - 44px));background:#171512;border:1px solid #c8a66a66;box-shadow:0 30px 100px #0009;overflow:hidden}
-.md-story-frame{display:block;width:100%;height:100%;border:0;background:#171512}
-.md-story-dismiss{position:absolute;z-index:3;top:12px;left:12px;width:40px;height:40px;border:1px solid #c8a66a88;background:#171512;color:#eee9df;font:300 27px/1 Manrope,sans-serif;cursor:pointer}
-@keyframes mdStoryFade{from{opacity:0}to{opacity:1}}
-@media(max-width:700px){.md-story-launcher{left:12px;bottom:max(14px,env(safe-area-inset-bottom));padding:11px 14px;gap:9px}.md-story-launcher-mark{width:27px;height:27px}.md-story-overlay{padding:0}.md-story-dialog{width:100%;height:100dvh;border:0}.md-story-dismiss{top:max(10px,env(safe-area-inset-top));left:10px}}
-@media(prefers-reduced-motion:reduce){.md-story-overlay.is-open{animation:none}.md-story-launcher{transition:none}}
-</style>
 </head>
 <body>
 <div class="md-welcome-intro" id="mdWelcomeIntro" role="status" aria-label="MD Studio">
@@ -117,30 +101,7 @@
 </section>
 </main>
 
-
-<button class="md-story-launcher" id="mdStoryOpen" type="button" aria-haspopup="dialog" aria-controls="mdStoryOverlay">
-  <span class="md-story-launcher-mark">MD</span><span class="md-story-launcher-copy">اصنع قصتك مع MD<small>خصم خاص 10% · YOUR STORY</small></span>
-</button>
-<div class="md-story-overlay" id="mdStoryOverlay" aria-hidden="true">
-  <section class="md-story-dialog" role="dialog" aria-modal="true" aria-label="قصتك مع MD Studio والخصم">
-    <button class="md-story-dismiss" id="mdStoryDismiss" type="button" aria-label="إغلاق النافذة">×</button>
-    <iframe class="md-story-frame" id="mdStoryFrame" title="إنشاء قصة MD Studio" loading="lazy"></iframe>
-  </section>
-</div>
-<script>
-(()=>{
- const openBtn=document.getElementById('mdStoryOpen'),overlay=document.getElementById('mdStoryOverlay'),frame=document.getElementById('mdStoryFrame'),closeBtn=document.getElementById('mdStoryDismiss');
- if(!openBtn||!overlay||!frame||!closeBtn)return;
- let loaded=false;
- function open(){overlay.classList.add('is-open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';if(!loaded){frame.src='story.html?embed=1';loaded=true;}closeBtn.focus();}
- function close(){overlay.classList.remove('is-open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';openBtn.focus();}
- openBtn.addEventListener('click',open);closeBtn.addEventListener('click',close);
- overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('is-open'))close();});
- window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='md-story-close')close();});
-})();
-</script>
-\n<div class="admin-entry" id="adminEntry" aria-live="polite"></div>
+<div class="admin-entry" id="adminEntry" aria-live="polite"></div>
 <div class="admin-panel" id="adminPanel" aria-hidden="true">
   <div class="admin-panel-head">
     <div><span class="admin-kicker">MD STUDIO / CONTROL ROOM</span><h2>إدارة آخر الأعمال</h2></div>
