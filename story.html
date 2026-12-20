@@ -3,37 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#e8dfd1">
-<title>قصتك مع MD Studio</title>
+<meta name="theme-color" content="#171512">
+<title>اصنع قصتك مع MD Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="story.css">
 </head>
 <body>
 <header class="story-header">
   <button class="story-back story-close" id="closeStory" type="button" aria-label="إغلاق">× <span>إغلاق</span></button>
-  <span class="story-step">YOUR MOMENT / 01</span>
+  <span class="story-step">MD STUDIO / YOUR STORY</span>
 </header>
 <main class="story-layout">
   <section class="story-copy">
     <p class="eyebrow">A LITTLE MD SIGNATURE</p>
-    <h1>خلّ قصتك<br><em>تحمل توقيع MD.</em></h1>
-    <p class="intro">أضف صورتك، وشاهدها داخل تصميم MD الخاص بك. جهّزها وشاركها على إنستغرام.</p>
-    <label class="upload-control" for="photoInput"><span class="upload-icon">＋</span><span><b>اختر صورتك</b><small>JPG أو PNG · تتم المعالجة على جهازك</small></span></label>
+    <h1>صورتك،<br><em>بتوقيع MD.</em></h1>
+    <p class="intro">اختر صورتك الشخصية، وسنحوّلها إلى ستوري أنيق بهوية MD Studio وعرض خاص لك.</p>
+    <label class="upload-control" for="photoInput"><span class="upload-icon">＋</span><span><b>اختر صورتك</b><small>JPG أو PNG أو WEBP · تبقى الصورة على جهازك</small></span></label>
     <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp">
     <div class="story-actions">
-      <button id="shareStory" class="save-button" disabled>انشر على إنستغرام <span>↗</span></button>
+      <button id="shareStory" class="save-button" disabled>مشاركة القصة <span>↗</span></button>
       <button id="saveStory" class="reset-button" disabled>حفظ الصورة</button>
       <button id="resetPhoto" class="reset-button" disabled>تغيير الصورة</button>
     </div>
-    <p class="privacy-note"><i></i> خصوصيتك محفوظة — لا يتم رفع الصورة إلى أي خادم.</p>
-    <p class="story-feedback" id="feedback" role="status" aria-live="polite">قد تظهر قائمة مشاركة الهاتف؛ اختر Instagram إذا كان متاحاً. وإذا لم يظهر، احفظ الصورة وارفعها من تطبيق إنستغرام.</p>
+    <p class="privacy-note"><i></i> خصوصيتك محفوظة — تتم معالجة الصورة على جهازك ولا تُرفع إلى خادم.</p>
+    <p class="story-feedback" id="feedback" role="status" aria-live="polite">اختر صورة واضحة ويفضّل أن يظهر الشخص من الخصر إلى الأعلى للحصول على أفضل نتيجة.</p>
   </section>
   <section class="preview-column" aria-label="معاينة الستوري">
     <div class="preview-frame">
       <canvas id="storyCanvas" width="1080" height="1920" aria-label="معاينة ستوري MD Studio"></canvas>
-      <div class="preview-hint" id="previewHint"><button class="preview-upload-button" id="previewUpload" type="button" aria-label="إضافة صورة">＋</button><b>أضف صورتك إلى التصميم</b><small>اضغط هنا لاختيار صورة من جهازك</small></div>
+      <div class="preview-hint" id="previewHint"><button class="preview-upload-button" id="previewUpload" type="button" aria-label="إضافة صورة">＋</button><b>أضف صورتك إلى التصميم</b><small>ستظهر كخلفية كاملة للستوري</small></div>
     </div>
     <p class="preview-caption">INSTAGRAM STORY · 1080 × 1920</p>
   </section>
