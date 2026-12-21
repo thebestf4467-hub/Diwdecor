@@ -102,6 +102,10 @@
   <a class="gold-button" href="https://wa.me/9647839529360" target="_blank" rel="noopener">ابدأ محادثة <span class="arrow-icon" aria-hidden="true"></span></a>
   <footer><span>MOHAMMAD AL-BAAJ · MD STUDIO</span><span>INTERIOR · EXTERIOR · IRAQ</span><a href="#top">BACK TO TOP <span class="up-line" aria-hidden="true"></span></a></footer>
 </section>
+<section class="md-customer-push" aria-label="إشعارات MD Decor">
+  <div><span class="md-push-kicker">STAY INSPIRED</span><h2>كن أول من يعرف عروض MD Decor</h2><p>فعّل الإشعارات لتصلك العروض والأعمال الجديدة. الاشتراك اختياري ويمكنك إيقافه من إعدادات جهازك.</p></div>
+  <button type="button" id="mdSubscribeCustomer" class="gold-button" onclick="window.subscribeMDCustomer && window.subscribeMDCustomer()">تفعيل إشعارات العروض</button>
+</section>
 </main>
 
 <div class="admin-entry" id="adminEntry" aria-live="polite"></div>
@@ -111,6 +115,14 @@
     <button class="admin-close" id="adminClose" aria-label="إغلاق">×</button>
   </div>
   <p class="admin-intro">أضف مشاريعك، عدّل بياناتها، أو احذف الأعمال التي لم تعد تريد عرضها.</p>
+  <div class="md-push-admin">
+    <h3>إشعارات MD Decor</h3>
+    <button type="button" id="mdRegisterAdmin" class="admin-save">تسجيل هذا الهاتف كجهاز الإدارة</button>
+    <label>عنوان العرض<input id="mdPromoTitle" maxlength="90" placeholder="عرض خاص من MD Decor"></label>
+    <label>نص العرض<textarea id="mdPromoBody" maxlength="240" rows="3" placeholder="اكتب تفاصيل العرض للزبائن المشتركين"></textarea></label>
+    <button type="button" id="mdSendPromo" class="admin-save">إرسال العرض للمشتركين</button>
+    <small>إشعارات الزيارات تصل إلى جهاز الإدارة المسجل فقط، والعروض تصل إلى الزبائن الذين وافقوا على الاشتراك.</small>
+  </div>
   <form id="workForm" class="admin-form">
     <input type="hidden" id="workId">
     <label>عنوان المشروع<input id="workTitle" required maxlength="70" placeholder="مثال: دفء التفاصيل"></label>
