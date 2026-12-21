@@ -6,6 +6,25 @@
   // غيّر هذه العبارة قبل النشر. هذه بوابة واجهة فقط وليست بديلاً عن صلاحيات Firebase.
   let ADMIN_PASSWORD = "";
 
+  async function verifyMDAdminPassword(candidate) {
+    try {
+      const key = await crypto.subtle.importKey(
+        "raw", new TextEncoder().encode(candidate), "PBKDF2", false, ["deriveBits"]
+      );
+      const bits = await crypto.subtle.deriveBits({
+        name: "PBKDF2",
+        salt: new TextEncoder().encode("MD_STUDIO_ADMIN_2026"),
+        iterations: 120000,
+        hash: "SHA-256"
+      }, key, 256);
+      const digest = Array.from(new Uint8Array(bits), byte => byte.toString(16).padStart(2, "0")).join("");
+      return digest === "81b770492639ee995d5b718d0e3cf7185217dcdf8a36358c83a357cf050c3b7c";
+    } catch (error) {
+      console.warn("[MD] Admin password verification unavailable:", error);
+      return false;
+    }
+  }
+
   // MD Decor Firebase Web Push
   const PUSH_GATEWAY = "https://script.google.com/macros/s/AKfycbzNoLFw9mhQj1J9GRZlk5Y-WAzcuu6YQZNg5WKOMcQ0HZdcsq85G1Id4_CH8jBP1e2JJQ/exec";
   const FIREBASE_CONFIG = {
@@ -573,19 +592,19 @@
     if (event.key === "Escape" && panel?.classList.contains("open")) closeAdminPanel();
   });
 
-  $("#brandAdminTrigger")?.addEventListener("click", event => {
+  $("#brandAdminTrigger")?.addEventListener("click", async event => {
     event.preventDefault();
     logoTapCount++;
     clearTimeout(logoTapTimer);
     if (logoTapCount >= 3) {
       logoTapCount = 0;
       const pass = window.prompt("MD STUDIO — كلمة مرور الإدارة");
-      if (pass) {
+      if (pass && await verifyMDAdminPassword(pass)) {
         ADMIN_PASSWORD = pass;
         adminEnabled = true;
         openAdminPanel();
       } else {
-        window.alert("تعذر الدخول. تحقق من كلمة المرور وإعدادها في app.js.");
+        window.alert("تعذر الدخول. تحقق من كلمة المرور.");
       }
     } else {
       logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 900);
