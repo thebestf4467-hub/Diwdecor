@@ -868,5 +868,139 @@
     });
   }
 
+
+  // MD Prize Wheel — claim details are collected only after the customer wins.
+  const wheelRewards = [
+    { label:"خصم 5%", weight:30 }, { label:"استشارة تصميم مجانية", weight:7 },
+    { label:"خصم 10%", weight:25 }, { label:"هدية من MD", weight:5 },
+    { label:"خصم 15%", weight:18 }, { label:"حظ أوفر", weight:5 },
+    { label:"خصم 20%", weight:7 }, { label:"هدية عند التعاقد", weight:3 }
+  ];
+  const wheel = $("#mdPrizeWheel"), spinButton = $("#mdWheelSpin");
+  const wheelModal = $("#mdWheelModal"), claimForm = $("#mdWheelClaimForm");
+  const wheelStatus = $("#mdWheelStatus");
+  const wheelStoreKey = "md_wheel_device_v1", wheelUsedKey = "md_wheel_claimed_v1";
+  let wheelDeviceId = localStorage.getItem(wheelStoreKey);
+  if (!wheelDeviceId) {
+    wheelDeviceId = crypto.randomUUID ? crypto.randomUUID() : "md-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    localStorage.setItem(wheelStoreKey, wheelDeviceId);
+  }
+  let pendingWheelReward = null;
+  try { pendingWheelReward = JSON.parse(sessionStorage.getItem("md_wheel_pending_v1") || "null"); } catch {}
+  function showWheelModal() {
+    if (!wheelModal) return;
+    wheelModal.classList.add("open");
+    wheelModal.setAttribute("aria-hidden","false");
+    $("#mdWheelSuccess").hidden = true;
+    claimForm.hidden = false;
+    $("#mdWheelPrize").textContent = pendingWheelReward?.label || "";
+    document.body.classList.add("md-wheel-open");
+  }
+  function closeWheelModal() {
+    wheelModal?.classList.remove("open");
+    wheelModal?.setAttribute("aria-hidden","true");
+    document.body.classList.remove("md-wheel-open");
+  }
+  $("#mdWheelClose")?.addEventListener("click", closeWheelModal);
+  wheelModal?.addEventListener("click", e => { if (e.target === wheelModal) closeWheelModal(); });
+  if (localStorage.getItem(wheelUsedKey) === "1") {
+    spinButton.disabled = true;
+    spinButton.textContent = "تم استخدام فرصتك";
+    wheelStatus.textContent = "شكراً لمشاركتك. تم تسجيل جائزتك من هذا المتصفح.";
+  } else if (pendingWheelReward) {
+    spinButton.disabled = true;
+    spinButton.textContent = "أكمل استلام جائزتك";
+    showWheelModal();
+  }
+  function chooseWheelReward() {
+    const total = wheelRewards.reduce((sum,item) => sum + item.weight,0);
+    let value = Math.random() * total;
+    return wheelRewards.find(item => (value -= item.weight) < 0) || wheelRewards[0];
+  }
+  spinButton?.addEventListener("click", async () => {
+    if (spinButton.disabled || localStorage.getItem(wheelUsedKey) === "1") return;
+    spinButton.disabled = true;
+    wheelStatus.textContent = "العجلة تدور...";
+    pendingWheelReward = chooseWheelReward();
+    sessionStorage.setItem("md_wheel_pending_v1", JSON.stringify(pendingWheelReward));
+    const index = wheelRewards.findIndex(item => item.label === pendingWheelReward.label);
+    const angle = 360 * 6 - (index * 45 + 22.5);
+    wheel.style.transform = `rotate(${angle}deg)`;
+    window.setTimeout(() => {
+      wheelStatus.textContent = "مبروك! أكمل بياناتك حتى نحفظ جائزتك.";
+      spinButton.textContent = "أكمل استلام جائزتك";
+      showWheelModal();
+    }, 5200);
+  });
+  claimForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!pendingWheelReward) return;
+    const name = $("#mdWheelName").value.trim();
+    const phone = $("#mdWheelPhone").value.replace(/[\\s-]/g,"");
+    const normalizedPhone = phone.startsWith("+964") ? "0" + phone.slice(4) : phone;
+    if (name.length < 2 || !/^07[0-9]{9}$/.test(normalizedPhone)) {
+      alert("يرجى إدخال الاسم ورقم هاتف عراقي صحيح يبدأ بـ 07.");
+      return;
+    }
+    const claimButton = $("#mdWheelClaim");
+    claimButton.disabled = true;
+    claimButton.textContent = "جارٍ حفظ جائزتك...";
+    const code = "MD-" + Math.random().toString(36).slice(2,7).toUpperCase();
+    const record = {
+      name, phone: normalizedPhone, prize: pendingWheelReward.label, code,
+      deviceId: wheelDeviceId, status: "unused", createdAt: Date.now()
+    };
+    try {
+      await dbRequest("/md_wheel_entries/" + encodeURIComponent(wheelDeviceId), "PUT", record);
+      localStorage.setItem(wheelUsedKey,"1");
+      sessionStorage.removeItem("md_wheel_pending_v1");
+      $("#mdWheelCode").textContent = code;
+      claimForm.hidden = true;
+      $("#mdWheelSuccess").hidden = false;
+      $("#mdWheelStatus").textContent = "تم حفظ جائزتك. شكراً لمشاركتك!";
+      spinButton.textContent = "تم استخدام فرصتك";
+    } catch (error) {
+      console.error("[MD] Wheel claim save failed:",error);
+      alert("تعذر حفظ بياناتك حالياً. تأكد من اتصال الإنترنت وحاول مرة أخرى.");
+    } finally {
+      claimButton.disabled = false;
+      claimButton.textContent = "استلام جائزتي";
+    }
+  });
+  async function loadWheelEntries() {
+    const host = $("#mdWheelEntries");
+    if (!host) return;
+    host.innerHTML = '<p class="admin-empty">جارٍ تحميل الجوائز...</p>';
+    try {
+      const data = await dbRequest("/md_wheel_entries");
+      const rows = data ? Object.values(data).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+      $("#mdWheelCount").textContent = String(rows.length);
+      host.innerHTML = "";
+      if (!rows.length) { host.innerHTML = '<p class="admin-empty">لا توجد جوائز مسجلة بعد.</p>'; return; }
+      rows.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "md-wheel-entry";
+        const info = document.createElement("div");
+        const nameEl = document.createElement("b"); nameEl.textContent = item.name || "—";
+        const detail = document.createElement("small");
+        detail.textContent = `${item.phone || ""} · ${item.prize || ""} · ${item.code || ""}`;
+        const status = document.createElement("span");
+        status.textContent = item.status === "used" ? "مستخدمة" : "غير مستخدمة";
+        info.append(nameEl,detail); row.append(info,status); host.append(row);
+      });
+    } catch (error) {
+      host.innerHTML = '<p class="admin-empty">تعذر تحميل الجوائز. تحقق من صلاحيات Firebase Realtime Database.</p>';
+    }
+  }
+  $("#mdWheelRefresh")?.addEventListener("click",loadWheelEntries);
+  // Show the prize archive when the hidden admin panel is opened.
+  const originalOpenAdminPanel = openAdminPanel;
+  openAdminPanel = function() { originalOpenAdminPanel(); loadWheelEntries(); };
+  
+  <div class="md-wheel-admin">
+    <div class="admin-list-head"><h3>جوائز عجلة الحظ</h3><button type="button" id="mdWheelRefresh" class="admin-reset">تحديث</button><span id="mdWheelCount">0</span></div>
+    <div id="mdWheelEntries" class="md-wheel-entries"><p class="admin-empty">اضغط تحديث لعرض الجوائز المسجلة.</p></div>
+  </div>
+
   loadWorks();
 })();
