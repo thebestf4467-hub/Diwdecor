@@ -318,30 +318,51 @@
   }
 
 
-  function moveMDBellToHeader(animate) {
+  async function moveMDBellToHeader(animate) {
     const bell = document.getElementById("md-notification-bell");
     const header = document.querySelector(".site-header");
-    const menu = header && header.querySelector(".menu-toggle");
-    if (!bell || !header || bell.classList.contains("is-header")) return;
+    if (!bell || !header || bell.classList.contains("is-header") || bell.dataset.moving === "1") return;
+    bell.dataset.moving = "1";
     const from = bell.getBoundingClientRect();
-    bell.classList.remove("is-floating");
+
+    if (animate && from.width) {
+      bell.classList.add("is-spinning");
+      await new Promise(resolve => {
+        bell.addEventListener("animationend", resolve, { once: true });
+        window.setTimeout(resolve, 2400);
+      });
+      bell.classList.remove("is-spinning");
+      bell.classList.add("is-glowing");
+      await new Promise(resolve => window.setTimeout(resolve, 620));
+    }
+
+    bell.classList.remove("is-floating", "is-glowing");
     bell.classList.add("is-header");
-    if (menu) header.insertBefore(bell, menu);
-    else header.appendChild(bell);
+    header.appendChild(bell);
     bell.setAttribute("aria-label", "عرض إشعارات MD Decor");
     bell.title = "الإشعارات";
     try { localStorage.setItem("md_push_activated_v1", "1"); } catch (_) {}
+
     if (animate && from.width) {
       const to = bell.getBoundingClientRect();
+      const dx = from.left - to.left;
+      const dy = from.top - to.top;
       bell.style.transition = "none";
-      bell.style.transform = "translate(" + (from.left - to.left) + "px," + (from.top - to.top) + "px) scale(.82)";
+      bell.style.transform = "translate(calc(-50% + " + dx + "px),calc(-50% + " + dy + "px)) scale(.72)";
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        bell.style.transition = "transform 850ms cubic-bezier(.18,.82,.2,1), background 350ms";
-        bell.style.transform = "translate(0,0) scale(1)";
+        bell.style.transition = "transform 900ms cubic-bezier(.16,.78,.22,1), background 450ms, box-shadow 450ms";
+        bell.style.transform = "translate(-50%,-50%) scale(1)";
         bell.classList.add("has-activated");
-        bell.addEventListener("transitionend", () => { bell.style.transition = ""; bell.style.transform = ""; }, { once: true });
+        bell.addEventListener("transitionend", () => {
+          bell.style.transition = "";
+          bell.style.transform = "";
+          bell.dataset.moving = "0";
+        }, { once: true });
       }));
-    } else bell.classList.add("has-activated");
+    } else {
+      bell.classList.add("has-activated");
+      bell.dataset.moving = "0";
+    }
     refreshMDBellCount();
   }
 
