@@ -1,0 +1,14 @@
+name = "md-wheel"
+main = "index.js"
+compatibility_date = "2026-12-21"
+
+[[durable_objects.bindings]]
+name = "MD_WHEEL"
+class_name = "MDWheel"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MDWheel"]
+
+[vars]
+ALLOWED_ORIGIN = "https://iraqdecor.com,https://www.iraqdecor.com,https://thebestf4467-hub.github.io"
