@@ -21,12 +21,53 @@
   const VAPID_KEY = "BL_cQd7DRtYCBhmcCC3PQ6lYF0vIVQPy-aCFuBbwuEgZ6LRXFTtRSYvmMfGzrzOGWb6rsTnqBHOs36lJ6Mv39kY";
   let mdMessaging = null;
   let mdSwRegistration = null;
+  let mdSwRegistrationPromise = null;
+
+  // تحديث نسخة الموقع المثبتة تلقائياً مع الإبقاء على عامل إشعارات Firebase نفسه.
+  function registerMDServiceWorker() {
+    if (!("serviceWorker" in navigator)) return Promise.resolve(null);
+    if (!mdSwRegistrationPromise) {
+      const hadController = !!navigator.serviceWorker.controller;
+      mdSwRegistrationPromise = navigator.serviceWorker.register("/firebase-messaging-sw.js", {
+        updateViaCache: "none"
+      }).then(async registration => {
+        mdSwRegistration = registration;
+        try { await registration.update(); } catch (error) {
+          console.warn("[MD] Update check failed:", error);
+        }
+        registration.addEventListener("updatefound", () => {
+          const installing = registration.installing;
+          if (!installing) return;
+          installing.addEventListener("statechange", () => {
+            if (installing.state === "installed" && navigator.serviceWorker.controller) {
+              installing.postMessage({ type: "MD_SKIP_WAITING" });
+            }
+          });
+        });
+        if (hadController) {
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (sessionStorage.getItem("md_sw_reloaded") === "1") return;
+            sessionStorage.setItem("md_sw_reloaded", "1");
+            location.reload();
+          }, { once: true });
+        }
+        return registration;
+      }).catch(error => {
+        console.warn("[MD] Service worker registration failed:", error);
+        return null;
+      });
+    }
+    return mdSwRegistrationPromise;
+  }
+
+  // نفحص التحديث عند كل فتح للموقع، بما فيه فتحه من أيقونة الشاشة الرئيسية.
+  registerMDServiceWorker();
 
   async function initMDMessaging() {
     if (!("serviceWorker" in navigator) || !window.firebase) return false;
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-    mdSwRegistration = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
-    if (!(await firebase.messaging.isSupported())) return false;
+    mdSwRegistration = await registerMDServiceWorker();
+    if (!mdSwRegistration || !(await firebase.messaging.isSupported())) return false;
     mdMessaging = firebase.messaging();
     return true;
   }
