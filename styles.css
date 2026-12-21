@@ -430,3 +430,53 @@ body.admin-open { overflow: hidden !important; touch-action: none; }
 }
 @keyframes mdPullSpin{to{transform:rotate(360deg)}}
 html{overscroll-behavior-y:contain}
+
+
+/* Compact customer offer banner */
+.md-customer-push{
+  box-sizing:border-box!important;
+  width:min(calc(100% - 28px),620px)!important;
+  max-width:620px!important;
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%);
+  padding:12px 16px!important;
+  gap:14px!important;
+  border-radius:5px;
+}
+.md-customer-push h2{font-size:clamp(14px,1.6vw,18px)!important;line-height:1.4;margin:3px 0!important}
+.md-customer-push p{font-size:11px!important;line-height:1.55!important}
+.md-customer-push .md-push-kicker{font-size:9px!important;letter-spacing:1.8px}
+.md-customer-push .gold-button{font-size:12px!important;padding:10px 13px!important}
+@media(max-width:650px){
+  .md-customer-push{
+    width:calc(100% - 20px)!important;
+    padding:10px 12px!important;
+    gap:9px!important;
+  }
+  .md-customer-push h2{font-size:13px!important}
+  .md-customer-push p{font-size:9px!important;line-height:1.45!important}
+  .md-customer-push .gold-button{font-size:10px!important;padding:9px 10px!important}
+}
+
+/* Add-to-home-screen instructions */
+.md-guide-backdrop{
+  position:fixed;inset:0;z-index:5000;
+  display:grid;place-items:center;
+  padding:20px;background:#000b;
+}
+.md-guide-card{
+  position:relative;box-sizing:border-box;width:min(100%,480px);
+  padding:28px 24px;background:#1d1a16;color:#eee9df;
+  border:1px solid #c8a66a;border-radius:8px;
+  box-shadow:0 20px 70px #0009;font-family:"Alexandria",sans-serif;
+  direction:rtl;text-align:right;
+}
+.md-guide-card h2{font-size:21px;line-height:1.5;margin:12px 0}
+.md-guide-card p,.md-guide-card li{font-size:14px;line-height:1.9;color:#d0c8bb}
+.md-guide-card ol{padding-right:22px}
+.md-guide-card li{padding:3px 0}
+.md-guide-card b{color:#e4c58f}
+.md-guide-note{padding:10px 12px;border-right:2px solid #c8a66a;background:#ffffff08}
+.md-guide-close{position:absolute;left:14px;top:10px;border:0;background:none;color:#eee9df;font-size:28px}
+.md-guide-done{width:100%;margin-top:10px}
