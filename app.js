@@ -869,13 +869,8 @@
   }
 
 
-  // MD Prize Wheel — claim details are collected only after the customer wins.
-  const wheelRewards = [
-    { label:"خصم 5%", weight:30 }, { label:"استشارة تصميم مجانية", weight:7 },
-    { label:"خصم 10%", weight:25 }, { label:"هدية من MD", weight:5 },
-    { label:"خصم 15%", weight:18 }, { label:"حظ أوفر", weight:5 },
-    { label:"خصم 20%", weight:7 }, { label:"هدية عند التعاقد", weight:3 }
-  ];
+  // MD Prize Wheel — all prize decisions and customer records are handled server-side.
+  const WHEEL_API = "https://us-central1-diwd-a7709.cloudfunctions.net/mdWheel";
   const wheel = $("#mdPrizeWheel"), spinButton = $("#mdWheelSpin");
   const wheelModal = $("#mdWheelModal"), claimForm = $("#mdWheelClaimForm");
   const wheelStatus = $("#mdWheelStatus");
@@ -886,7 +881,16 @@
     localStorage.setItem(wheelStoreKey, wheelDeviceId);
   }
   let pendingWheelReward = null;
-  try { pendingWheelReward = JSON.parse(sessionStorage.getItem("md_wheel_pending_v1") || "null"); } catch {}
+  let pendingWheelSpinId = sessionStorage.getItem("md_wheel_spin_id_v1") || "";
+  async function wheelRequest(payload) {
+    const response = await fetch(WHEEL_API, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || "تعذر إكمال الطلب.");
+    return data;
+  }
   function showWheelModal() {
     if (!wheelModal) return;
     wheelModal.classList.add("open");
@@ -907,35 +911,51 @@
     spinButton.disabled = true;
     spinButton.textContent = "تم استخدام فرصتك";
     wheelStatus.textContent = "شكراً لمشاركتك. تم تسجيل جائزتك من هذا المتصفح.";
-  } else if (pendingWheelReward) {
-    spinButton.disabled = false;
+  } else if (pendingWheelSpinId) {
     spinButton.textContent = "أكمل استلام جائزتك";
-    showWheelModal();
-  }
-  function chooseWheelReward() {
-    const total = wheelRewards.reduce((sum,item) => sum + item.weight,0);
-    let value = Math.random() * total;
-    return wheelRewards.find(item => (value -= item.weight) < 0) || wheelRewards[0];
+    wheelStatus.textContent = "لديك جائزة بانتظار إكمال بيانات الاستلام.";
   }
   spinButton?.addEventListener("click", async () => {
-    if (pendingWheelReward) { showWheelModal(); return; }
-    if (spinButton.disabled || localStorage.getItem(wheelUsedKey) === "1") return;
+    if (spinButton.disabled) return;
+    if (pendingWheelSpinId && pendingWheelReward) { showWheelModal(); return; }
     spinButton.disabled = true;
-    wheelStatus.textContent = "العجلة تدور...";
-    pendingWheelReward = chooseWheelReward();
-    sessionStorage.setItem("md_wheel_pending_v1", JSON.stringify(pendingWheelReward));
-    const index = wheelRewards.findIndex(item => item.label === pendingWheelReward.label);
-    const angle = 360 * 6 - (index * 45 + 22.5);
-    wheel.style.transform = `rotate(${angle}deg)`;
-    window.setTimeout(() => {
-      wheelStatus.textContent = "مبروك! أكمل بياناتك حتى نحفظ جائزتك.";
-      spinButton.textContent = "أكمل استلام جائزتك";
-      showWheelModal();
-    }, 5200);
+    wheelStatus.textContent = "جارٍ تجهيز العجلة...";
+    try {
+      const result = await wheelRequest({action:"spin",deviceId:wheelDeviceId});
+      if (result.alreadyClaimed) {
+        localStorage.setItem(wheelUsedKey,"1");
+        spinButton.textContent = "تم استخدام فرصتك";
+        wheelStatus.textContent = "سبق تسجيل مشاركة من هذا المتصفح.";
+        return;
+      }
+      pendingWheelSpinId = result.spinId;
+      pendingWheelReward = {label:result.prize};
+      sessionStorage.setItem("md_wheel_spin_id_v1",pendingWheelSpinId);
+      sessionStorage.setItem("md_wheel_pending_v1",JSON.stringify(pendingWheelReward));
+      const index = result.prizeIndex;
+      wheel.style.transform = `rotate(${360 * 6 - (index * 45 + 22.5)}deg)`;
+      window.setTimeout(() => {
+        wheelStatus.textContent = "مبروك! أكمل بياناتك حتى نحفظ جائزتك.";
+        spinButton.textContent = "أكمل استلام جائزتك";
+        spinButton.disabled = false;
+        showWheelModal();
+      },5200);
+    } catch(error) {
+      spinButton.disabled = false;
+      wheelStatus.textContent = "تعذر تشغيل العجلة حالياً. حاول مرة أخرى.";
+      alert(error.message || "تعذر تشغيل العجلة.");
+    }
   });
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("md_wheel_pending_v1") || "null");
+    if (saved && pendingWheelSpinId) {
+      pendingWheelReward = saved;
+      spinButton.textContent = "أكمل استلام جائزتك";
+    }
+  } catch {}
   claimForm?.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!pendingWheelReward) return;
+    if (!pendingWheelSpinId) return;
     const name = $("#mdWheelName").value.trim();
     const phone = $("#mdWheelPhone").value.replace(/[\\s-]/g,"");
     const normalizedPhone = phone.startsWith("+964") ? "0" + phone.slice(4) : phone;
@@ -946,23 +966,22 @@
     const claimButton = $("#mdWheelClaim");
     claimButton.disabled = true;
     claimButton.textContent = "جارٍ حفظ جائزتك...";
-    const code = "MD-" + Math.random().toString(36).slice(2,7).toUpperCase();
-    const record = {
-      name, phone: normalizedPhone, prize: pendingWheelReward.label, code,
-      deviceId: wheelDeviceId, status: "unused", createdAt: Date.now()
-    };
     try {
-      await dbRequest("/md_wheel_entries/" + encodeURIComponent(wheelDeviceId), "PUT", record);
+      const result = await wheelRequest({
+        action:"claim", spinId:pendingWheelSpinId, deviceId:wheelDeviceId,
+        name, phone:normalizedPhone
+      });
       localStorage.setItem(wheelUsedKey,"1");
       sessionStorage.removeItem("md_wheel_pending_v1");
-      $("#mdWheelCode").textContent = code;
+      sessionStorage.removeItem("md_wheel_spin_id_v1");
+      $("#mdWheelCode").textContent = result.code;
       claimForm.hidden = true;
       $("#mdWheelSuccess").hidden = false;
       $("#mdWheelStatus").textContent = "تم حفظ جائزتك. شكراً لمشاركتك!";
       spinButton.textContent = "تم استخدام فرصتك";
-    } catch (error) {
-      console.error("[MD] Wheel claim save failed:",error);
-      alert("تعذر حفظ بياناتك حالياً. تأكد من اتصال الإنترنت وحاول مرة أخرى.");
+      spinButton.disabled = true;
+    } catch(error) {
+      alert(error.message || "تعذر حفظ بياناتك. حاول مرة أخرى.");
     } finally {
       claimButton.disabled = false;
       claimButton.textContent = "استلام جائزتي";
@@ -973,8 +992,8 @@
     if (!host) return;
     host.innerHTML = '<p class="admin-empty">جارٍ تحميل الجوائز...</p>';
     try {
-      const data = await dbRequest("/md_wheel_entries");
-      const rows = data ? Object.values(data).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+      const data = await wheelRequest({action:"list",password:ADMIN_PASSWORD});
+      const rows = data.entries || [];
       $("#mdWheelCount").textContent = String(rows.length);
       host.innerHTML = "";
       if (!rows.length) { host.innerHTML = '<p class="admin-empty">لا توجد جوائز مسجلة بعد.</p>'; return; }
@@ -989,16 +1008,13 @@
         status.textContent = item.status === "used" ? "مستخدمة" : "غير مستخدمة";
         info.append(nameEl,detail); row.append(info,status); host.append(row);
       });
-    } catch (error) {
-      host.innerHTML = '<p class="admin-empty">تعذر تحميل الجوائز. تحقق من صلاحيات Firebase Realtime Database.</p>';
+    } catch(error) {
+      host.innerHTML = '<p class="admin-empty">تعذر تحميل الأرشيف. تحقق من كلمة مرور الإدارة أو نشر وظائف Firebase.</p>';
     }
   }
   $("#mdWheelRefresh")?.addEventListener("click",loadWheelEntries);
-  // Show the prize archive when the hidden admin panel is opened.
   const originalOpenAdminPanel = openAdminPanel;
   openAdminPanel = function() { originalOpenAdminPanel(); loadWheelEntries(); };
-  
-
 
   loadWorks();
 })();
