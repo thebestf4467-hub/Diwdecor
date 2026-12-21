@@ -531,8 +531,6 @@ html{overscroll-behavior-y:contain}
 @media(max-width:650px){.md-notification-bell.is-floating{left:12px;bottom:22px;width:50px;height:50px;font-size:22px}.md-notification-bell.is-floating::after{font-size:9px;padding:8px 10px;max-width:160px}.md-notification-bell.is-header{left:91px;width:38px;height:38px;font-size:19px;margin:0}.md-inbox-backdrop{padding:calc(10px + env(safe-area-inset-top)) 10px 10px}.md-inbox{max-height:82svh}}
 
 /* MD prize wheel */
-.md-wheel{width:100%;height:100%;border:8px solid #c8a66a;border-radius:50%;position:relative;background:conic-gradient(#30271c 0deg 45deg,#171512 45deg 90deg,#30271c 90deg 135deg,#171512 135deg 180deg,#30271c 180deg 225deg,#171512 225deg 270deg,#30271c 270deg 315deg,#171512 315deg 360deg);box-shadow:0 0 0 4px #6c512d,0 0 35px #c8a66a55;transition:transform 5s cubic-bezier(.12,.72,.08,1);overflow:hidden}
-.md-wheel:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(transparent 0deg 44.5deg,#d2b16d 44.5deg 45deg);pointer-events:none}
 .label-0{--a:0deg}.label-1{--a:45deg}.label-2{--a:90deg}.label-3{--a:135deg}.label-4{--a:180deg}.label-5{--a:225deg}.label-6{--a:270deg}.label-7{--a:315deg}
 
 /* Keep prize wheel offline until private server-side storage is deployed. */
