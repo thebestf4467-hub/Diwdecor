@@ -480,3 +480,23 @@ html{overscroll-behavior-y:contain}
 .md-guide-note{padding:10px 12px;border-right:2px solid #c8a66a;background:#ffffff08}
 .md-guide-close{position:absolute;left:14px;top:10px;border:0;background:none;color:#eee9df;font-size:28px}
 .md-guide-done{width:100%;margin-top:10px}
+
+
+/* Installed-app notification permission welcome; never shown in browser mode */
+.md-notification-welcome{
+  position:fixed;inset:0;z-index:6000;display:grid;place-items:center;
+  padding:22px;background:rgba(0,0,0,.72);
+  direction:rtl;font-family:"Alexandria",sans-serif;
+}
+.md-notification-card{
+  width:min(100%,420px);box-sizing:border-box;padding:26px 22px;
+  color:#eee9df;background:#1d1a16;border:1px solid #c8a66a;
+  border-radius:8px;box-shadow:0 18px 60px #0009;text-align:center;
+}
+.md-notification-card h2{font-size:20px;line-height:1.6;margin:12px 0}
+.md-notification-card p{font-size:13px;line-height:1.9;color:#c9c0b3;margin:0 0 18px}
+.md-notification-card .gold-button{width:100%;padding:13px}
+.md-notification-later{
+  display:block;margin:12px auto 0;padding:8px 16px;border:0;
+  background:transparent;color:#c8a66a;font:inherit;font-size:12px;
+}
