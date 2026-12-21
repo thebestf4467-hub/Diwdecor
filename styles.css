@@ -508,8 +508,6 @@ html{overscroll-behavior-y:contain}
 .md-notification-bell.is-floating::after{content:"فعّل إشعارات العروض";position:absolute;left:calc(100% + 11px);top:50%;transform:translateY(-50%);width:max-content;max-width:190px;padding:9px 12px;border:1px solid #c8a66a70;border-radius:5px;background:rgba(25,22,18,.96);color:#f0d6a4;font:500 10px/1.5 "Alexandria",sans-serif;letter-spacing:0;direction:rtl;box-shadow:0 5px 18px #0005;pointer-events:none;animation:mdBellHint 3.8s ease-in-out infinite}
 @keyframes mdBellHint{0%,100%{opacity:.78;translate:0 0}50%{opacity:1;translate:3px 0}}
 .md-notification-bell.is-header{position:absolute;left:92px;right:auto;top:50%;bottom:auto;width:40px;height:40px;font-size:20px;transform:translate(-50%,-50%);box-shadow:0 0 18px #c8a66a25}
-.md-notification-bell.is-spinning{animation:mdBellSpinUp 2.15s cubic-bezier(.48,.02,.82,.48) both;transform-origin:50% 50%}
-@keyframes mdBellSpinUp{0%{transform:rotate(0) scale(1)}28%{transform:rotate(360deg) scale(1.04)}62%{transform:rotate(1440deg) scale(1.08)}100%{transform:rotate(2520deg) scale(1.12)}}
 .md-notification-bell.is-glowing{background:#f4d99e;color:#211b12;border-color:#fff0c5;box-shadow:0 0 12px 5px #f5d99a,0 0 34px 13px #d8ad5c99,0 0 70px 22px #c8a66a55;filter:brightness(1.35);animation:mdBellFlash .62s ease-out both}
 @keyframes mdBellFlash{0%{box-shadow:0 0 0 0 #f5d99a00;filter:brightness(1)}45%{box-shadow:0 0 18px 9px #f5d99a,0 0 48px 22px #d8ad5caa;filter:brightness(1.7)}100%{box-shadow:0 0 12px 5px #f5d99a,0 0 34px 13px #d8ad5c99;filter:brightness(1.35)}}
 .md-notification-bell.has-activated{background:#c8a66a;color:#211b12;border-color:#e2c58f;box-shadow:0 0 16px #c8a66a65}
@@ -531,4 +529,3 @@ html{overscroll-behavior-y:contain}
 .md-inbox-item time{display:block;margin-top:10px;color:#958b7c;font:10px Manrope,sans-serif}
 .md-inbox-empty{padding:34px 12px;text-align:center;color:#d0c8bb;font-size:13px;line-height:2}
 @media(max-width:650px){.md-notification-bell.is-floating{left:12px;bottom:22px;width:50px;height:50px;font-size:22px}.md-notification-bell.is-floating::after{font-size:9px;padding:8px 10px;max-width:160px}.md-notification-bell.is-header{left:91px;width:38px;height:38px;font-size:19px;margin:0}.md-inbox-backdrop{padding:calc(10px + env(safe-area-inset-top)) 10px 10px}.md-inbox{max-height:82svh}}
-@media(prefers-reduced-motion:reduce){.md-notification-bell,.md-inbox{animation:none!important;transition:none!important}.md-notification-bell.is-spinning{transform:none!important}}
