@@ -4,7 +4,7 @@
   const DB_URL = "https://diwd-a7709-default-rtdb.firebaseio.com";
   const WORKS_PATH = "/md_latest_works";
   // غيّر هذه العبارة قبل النشر. هذه بوابة واجهة فقط وليست بديلاً عن صلاحيات Firebase.
-  const ADMIN_PASSWORD = "1999@";
+  let ADMIN_PASSWORD = "";
 
   // MD Decor Firebase Web Push
   const PUSH_GATEWAY = "https://script.google.com/macros/s/AKfycbzNoLFw9mhQj1J9GRZlk5Y-WAzcuu6YQZNg5WKOMcQ0HZdcsq85G1Id4_CH8jBP1e2JJQ/exec";
@@ -22,6 +22,114 @@
   let mdMessaging = null;
   let mdSwRegistration = null;
   let mdSwRegistrationPromise = null;
+
+  const MD_NOTIFICATION_DB = "md_notifications_v1";
+
+  function openMDNotificationDB() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(MD_NOTIFICATION_DB, 1);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains("items")) request.result.createObjectStore("items", { keyPath: "id" });
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function getMDNotifications() {
+    const db = await openMDNotificationDB();
+    const items = await new Promise((resolve, reject) => {
+      const tx = db.transaction("items", "readonly");
+      const request = tx.objectStore("items").getAll();
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return items.sort((a, b) => b.receivedAt - a.receivedAt);
+  }
+
+  async function saveMDNotification(payload) {
+    try {
+      const data = payload && payload.data || {};
+      const notice = payload && payload.notification || {};
+      const item = {
+        id: String(payload && payload.messageId || data.messageId || data.id || ("md-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8))),
+        title: String(notice.title || data.title || data.notificationTitle || "MD Studio").slice(0, 120),
+        body: String(notice.body || data.body || data.notificationBody || "").slice(0, 600),
+        receivedAt: Date.now(), read: false
+      };
+      const db = await openMDNotificationDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("items", "readwrite");
+        tx.objectStore("items").put(item);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+      refreshMDBellCount();
+    } catch (error) { console.warn("[MD] Notification archive failed:", error); }
+  }
+
+  async function refreshMDBellCount() {
+    const bell = document.getElementById("md-notification-bell");
+    if (!bell) return;
+    try {
+      const items = await getMDNotifications();
+      const count = items.filter(item => !item.read).length;
+      const badge = bell.querySelector(".md-bell-count");
+      if (badge) {
+        badge.textContent = count > 99 ? "99+" : String(count);
+        badge.hidden = count === 0;
+      }
+    } catch (error) { console.warn("[MD] Notification count failed:", error); }
+  }
+
+  async function openMDInbox() {
+    document.getElementById("md-notification-inbox")?.remove();
+    const overlay = document.createElement("div");
+    overlay.id = "md-notification-inbox";
+    overlay.className = "md-inbox-backdrop";
+    overlay.innerHTML = '<section class="md-inbox" role="dialog" aria-modal="true" aria-labelledby="md-inbox-title"><header class="md-inbox-head"><div><span class="md-push-kicker">MD STUDIO · UPDATES</span><h2 id="md-inbox-title">الإشعارات</h2></div><button class="md-inbox-close" type="button" aria-label="إغلاق">×</button></header><div class="md-inbox-list"><p class="md-inbox-empty">جاري تحميل الإشعارات…</p></div></section>';
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    overlay.querySelector(".md-inbox-close").addEventListener("click", close);
+    overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+    const list = overlay.querySelector(".md-inbox-list");
+    try {
+      const items = await getMDNotifications();
+      if (!items.length) {
+        list.innerHTML = '<p class="md-inbox-empty">لا توجد إشعارات حتى الآن.<br><span>ستظهر هنا التحديثات والعروض التي تصلك من MD.</span></p>';
+      } else {
+        list.replaceChildren();
+        items.forEach(item => {
+          const article = document.createElement("article");
+          article.className = "md-inbox-item" + (item.read ? "" : " is-unread");
+          const title = document.createElement("h3");
+          title.textContent = item.title || "MD Studio";
+          const body = document.createElement("p");
+          body.textContent = item.body || "";
+          const time = document.createElement("time");
+          time.textContent = new Date(item.receivedAt).toLocaleString("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
+          article.append(title, body, time);
+          list.appendChild(article);
+        });
+        const db = await openMDNotificationDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction("items", "readwrite");
+          const store = tx.objectStore("items");
+          items.forEach(item => { item.read = true; store.put(item); });
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      }
+      refreshMDBellCount();
+    } catch (error) {
+      list.textContent = "تعذر تحميل الإشعارات حالياً. حاول مرة أخرى.";
+      console.warn("[MD] Inbox load failed:", error);
+    }
+  }
+
 
   // تحديث نسخة الموقع المثبتة تلقائياً مع الإبقاء على عامل إشعارات Firebase نفسه.
   function registerMDServiceWorker() {
@@ -137,6 +245,19 @@
     mdSwRegistration = await registerMDServiceWorker();
     if (!mdSwRegistration || !(await firebase.messaging.isSupported())) return false;
     mdMessaging = firebase.messaging();
+    if (!mdMessaging.__mdInboxListener) {
+      mdMessaging.onMessage(payload => {
+        saveMDNotification(payload);
+        const n = payload && payload.notification || {};
+        const d = payload && payload.data || {};
+        const title = n.title || d.title || "MD Studio";
+        const body = n.body || d.body || "";
+        if (Notification.permission === "granted" && (title || body)) {
+          try { new Notification(title, { body, icon: "/app-icon.png" }); } catch (_) {}
+        }
+      });
+      mdMessaging.__mdInboxListener = true;
+    }
     return true;
   }
 
@@ -177,11 +298,39 @@
       window.navigator.standalone === true;
   }
 
+
+  function moveMDBellToHeader(animate) {
+    const bell = document.getElementById("md-notification-bell");
+    const header = document.querySelector(".site-header");
+    const menu = header && header.querySelector(".menu-toggle");
+    if (!bell || !header || bell.classList.contains("is-header")) return;
+    const from = bell.getBoundingClientRect();
+    bell.classList.remove("is-floating");
+    bell.classList.add("is-header");
+    if (menu) header.insertBefore(bell, menu);
+    else header.appendChild(bell);
+    bell.setAttribute("aria-label", "عرض إشعارات MD Decor");
+    bell.title = "الإشعارات";
+    try { localStorage.setItem("md_push_activated_v1", "1"); } catch (_) {}
+    if (animate && from.width) {
+      const to = bell.getBoundingClientRect();
+      bell.style.transition = "none";
+      bell.style.transform = "translate(" + (from.left - to.left) + "px," + (from.top - to.top) + "px) scale(.82)";
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        bell.style.transition = "transform 850ms cubic-bezier(.18,.82,.2,1), background 350ms";
+        bell.style.transform = "translate(0,0) scale(1)";
+        bell.classList.add("has-activated");
+        bell.addEventListener("transitionend", () => { bell.style.transition = ""; bell.style.transform = ""; }, { once: true });
+      }));
+    } else bell.classList.add("has-activated");
+    refreshMDBellCount();
+  }
+
   function updateMDBellVisibility() {
     const bell = document.getElementById("md-notification-bell");
     if (!bell) return;
-    const supported = "Notification" in window;
-    bell.hidden = !supported || (isMDInstalledApp() && Notification.permission === "granted");
+    bell.hidden = !("Notification" in window);
+    if (!bell.hidden && (localStorage.getItem("md_push_activated_v1") === "1" || Notification.permission === "granted")) moveMDBellToHeader(false);
   }
 
   function showMDInstallGuide() {
@@ -213,16 +362,16 @@
   }
 
   async function subscribeMDCustomer() {
+    if (localStorage.getItem("md_push_activated_v1") === "1") {
+      openMDInbox();
+      return;
+    }
     if (!isMDInstalledApp()) {
       showMDInstallGuide();
       return;
     }
     if (!("Notification" in window)) {
       alert("هذا الجهاز لا يدعم إشعارات الويب.");
-      return;
-    }
-    if (Notification.permission === "granted") {
-      updateMDBellVisibility();
       return;
     }
     if (Notification.permission === "denied") {
@@ -236,8 +385,8 @@
         token,
         platform: /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "ios" : "web"
       });
-      updateMDBellVisibility();
-      alert("تم تفعيل إشعارات عروض MD Decor.");
+      moveMDBellToHeader(true);
+      alert("تم إرسال طلب الاشتراك. أصبح الجرس الآن مركز إشعارات MD.");
     } catch (error) {
       alert(error.message || "تعذر تفعيل الإشعارات. حاول مرة أخرى.");
       updateMDBellVisibility();
@@ -250,13 +399,17 @@
     const bell = document.createElement("button");
     bell.type = "button";
     bell.id = "md-notification-bell";
-    bell.className = "md-notification-bell";
+    bell.className = "md-notification-bell is-floating";
     bell.setAttribute("aria-label", "تفعيل إشعارات عروض MD Decor");
-    bell.title = "إشعارات العروض";
-    bell.textContent = "🔔";
-    bell.addEventListener("click", subscribeMDCustomer);
+    bell.title = "تفعيل الإشعارات";
+    bell.innerHTML = '<span class="md-bell-icon" aria-hidden="true">🔔</span><span class="md-bell-count" hidden></span>';
+    bell.addEventListener("click", () => {
+      if (localStorage.getItem("md_push_activated_v1") === "1") openMDInbox();
+      else subscribeMDCustomer();
+    });
     document.body.appendChild(bell);
     updateMDBellVisibility();
+    refreshMDBellCount();
   }
 
   window.subscribeMDCustomer = subscribeMDCustomer;
@@ -408,7 +561,8 @@
     if (logoTapCount >= 3) {
       logoTapCount = 0;
       const pass = window.prompt("MD STUDIO — كلمة مرور الإدارة");
-      if (pass === ADMIN_PASSWORD) {
+      if (pass) {
+        ADMIN_PASSWORD = pass;
         adminEnabled = true;
         openAdminPanel();
       } else {
