@@ -14,10 +14,40 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
+const MD_NOTIFICATION_DB = "md_notifications_v1";
+
+function saveMDNotificationInWorker(payload) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(MD_NOTIFICATION_DB, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains("items")) request.result.createObjectStore("items", { keyPath: "id" });
+    };
+    request.onsuccess = () => {
+      const db = request.result;
+      const data = payload && payload.data || {};
+      const notice = payload && payload.notification || {};
+      const item = {
+        id: String(payload && payload.messageId || data.messageId || data.id || ("md-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8))),
+        title: String(notice.title || data.title || data.notificationTitle || "MD Studio").slice(0, 120),
+        body: String(notice.body || data.body || data.notificationBody || "").slice(0, 600),
+        receivedAt: Date.now(),
+        read: false
+      };
+      const tx = db.transaction("items", "readwrite");
+      tx.objectStore("items").put(item);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    };
+    request.onerror = () => reject(request.error);
+  });
+}
+
 messaging.onBackgroundMessage((payload) => {
-  // Notification payloads are displayed by the browser automatically.
-  // This handler intentionally avoids showing a duplicate notification.
+  // Keep Firebase's normal system notification behavior and archive a local inbox copy.
   console.log("[MD Decor] Background message received:", payload);
+  return saveMDNotificationInWorker(payload).catch(error => {
+    console.warn("[MD Decor] Notification archive failed:", error);
+  });
 });
 
 
