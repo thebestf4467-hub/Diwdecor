@@ -177,8 +177,58 @@
       window.navigator.standalone === true;
   }
 
+  function updateMDBellVisibility() {
+    const bell = document.getElementById("md-notification-bell");
+    if (!bell) return;
+    const supported = "Notification" in window;
+    bell.hidden = !supported || (isMDInstalledApp() && Notification.permission === "granted");
+  }
+
+  function showMDInstallGuide() {
+    const old = document.getElementById("md-install-guide");
+    if (old) old.remove();
+    const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const guide = document.createElement("div");
+    guide.id = "md-install-guide";
+    guide.className = "md-guide-backdrop";
+    guide.innerHTML = `
+      <section class="md-guide-card" role="dialog" aria-modal="true" aria-labelledby="md-guide-title">
+        <button class="md-guide-close" type="button" aria-label="إغلاق">×</button>
+        <span class="md-push-kicker">MD STUDIO · NOTIFICATIONS</span>
+        <h2 id="md-guide-title">أضف MD إلى الشاشة الرئيسية</h2>
+        <p>حتى تصلك إشعارات العروض على هاتفك، أضف الموقع إلى الشاشة الرئيسية أولاً.</p>
+        <ol>
+          ${ios
+            ? "<li>اضغط زر المشاركة في Safari <b>⤴</b>.</li><li>اختر <b>إضافة إلى الشاشة الرئيسية</b>.</li><li>اضغط <b>إضافة</b>، ثم افتح الموقع من الأيقونة الجديدة.</li>"
+            : "<li>افتح قائمة المتصفح.</li><li>اختر <b>إضافة إلى الشاشة الرئيسية</b> أو <b>تثبيت التطبيق</b>.</li><li>افتح MD من الأيقونة الجديدة.</li>"}
+        </ol>
+        <p class="md-guide-note">بعد فتح الموقع من الأيقونة، اضغط جرس الإشعارات مرة أخرى واختر السماح.</p>
+        <button class="gold-button md-guide-done" type="button">حسناً</button>
+      </section>`;
+    document.body.appendChild(guide);
+    const close = () => guide.remove();
+    guide.querySelector(".md-guide-close").addEventListener("click", close);
+    guide.querySelector(".md-guide-done").addEventListener("click", close);
+    guide.addEventListener("click", event => { if (event.target === guide) close(); });
+  }
+
   async function subscribeMDCustomer() {
-    if (!isMDInstalledApp()) return;
+    if (!isMDInstalledApp()) {
+      showMDInstallGuide();
+      return;
+    }
+    if (!("Notification" in window)) {
+      alert("هذا الجهاز لا يدعم إشعارات الويب.");
+      return;
+    }
+    if (Notification.permission === "granted") {
+      updateMDBellVisibility();
+      return;
+    }
+    if (Notification.permission === "denied") {
+      alert("الإشعارات محظورة لهذا التطبيق. فعّلها من إعدادات iPhone ثم الإشعارات.");
+      return;
+    }
     try {
       const token = await getMDPushToken();
       await postMDGateway({
@@ -186,37 +236,34 @@
         token,
         platform: /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "ios" : "web"
       });
-      const dialog = document.getElementById("md-notification-welcome");
-      if (dialog) dialog.remove();
-      alert("تم إرسال طلب الاشتراك بعروض MD Decor.");
+      updateMDBellVisibility();
+      alert("تم تفعيل إشعارات عروض MD Decor.");
     } catch (error) {
-      alert(error.message || "تعذر تفعيل الإشعارات. تحقق من إعدادات الجهاز.");
+      alert(error.message || "تعذر تفعيل الإشعارات. حاول مرة أخرى.");
+      updateMDBellVisibility();
     }
   }
 
-  function showMDInstalledNotificationPrompt() {
-    if (!isMDInstalledApp() || !("Notification" in window) || Notification.permission !== "default") return;
-    const dialog = document.createElement("div");
-    dialog.id = "md-notification-welcome";
-    dialog.className = "md-notification-welcome";
-    dialog.innerHTML = `
-      <section class="md-notification-card" role="dialog" aria-modal="true" aria-labelledby="md-notification-title">
-        <span class="md-push-kicker">MD STUDIO · UPDATES</span>
-        <h2 id="md-notification-title">لا تفوّت عروض MD Decor</h2>
-        <p>فعّل الإشعارات لتصلك العروض الجديدة وأحدث أعمالنا على هاتفك.</p>
-        <button type="button" class="gold-button" id="mdAllowNotifications">السماح بالإشعارات</button>
-        <button type="button" class="md-notification-later" id="mdNotificationsLater">ليس الآن</button>
-      </section>`;
-    document.body.appendChild(dialog);
-    dialog.querySelector("#mdAllowNotifications").addEventListener("click", subscribeMDCustomer);
-    dialog.querySelector("#mdNotificationsLater").addEventListener("click", () => dialog.remove());
+  function setupMDNotificationBell() {
+    if (!("Notification" in window)) return;
+    if (document.getElementById("md-notification-bell")) return;
+    const bell = document.createElement("button");
+    bell.type = "button";
+    bell.id = "md-notification-bell";
+    bell.className = "md-notification-bell";
+    bell.setAttribute("aria-label", "تفعيل إشعارات عروض MD Decor");
+    bell.title = "إشعارات العروض";
+    bell.textContent = "🔔";
+    bell.addEventListener("click", subscribeMDCustomer);
+    document.body.appendChild(bell);
+    updateMDBellVisibility();
   }
 
   window.subscribeMDCustomer = subscribeMDCustomer;
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", showMDInstalledNotificationPrompt, { once: true });
+    document.addEventListener("DOMContentLoaded", setupMDNotificationBell, { once: true });
   } else {
-    showMDInstalledNotificationPrompt();
+    setupMDNotificationBell();
   }
 
   function notifyMDVisit() {
