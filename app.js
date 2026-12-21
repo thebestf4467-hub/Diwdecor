@@ -6,29 +6,90 @@
   // غيّر هذه العبارة قبل النشر. هذه بوابة واجهة فقط وليست بديلاً عن صلاحيات Firebase.
   const ADMIN_PASSWORD = "1999@";
 
-  // إشعار ntfy عند كل تحميل للموقع، دون تخزين يمنع الزيارات المتكررة.
-  const NTFY_TOPIC = "md-login-7x2k";
-  function notifyNtfyVisit() {
-    const endpoint = "https://script.google.com/macros/s/AKfycbwZd-CX8pgSqYoPe49VW4LsuTOiZPYcaRYH2X7jf7BBhSPZDgisoSd_uBiHfhssqmkY/exec";
-    const data = {
-      page: location.pathname,
-      time: new Date().toLocaleString("ar-IQ", { timeZone: "Asia/Baghdad" }),
-      visitId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2))
-    };
-    const payload = new Blob([JSON.stringify(data)], { type: "text/plain;charset=UTF-8" });
+  // MD Decor Firebase Web Push
+  const PUSH_GATEWAY = "https://script.google.com/macros/s/AKfycbzNoLFw9mhQj1J9GRZlk5Y-WAzcuu6YQZNg5WKOMcQ0HZdcsq85G1Id4_CH8jBP1e2JJQ/exec";
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyB_Rj089s8Pwh5hrZjzAcki-gN7VL8JhB0",
+    authDomain: "diwd-a7709.firebaseapp.com",
+    databaseURL: "https://diwd-a7709-default-rtdb.firebaseio.com",
+    projectId: "diwd-a7709",
+    storageBucket: "diwd-a7709.firebasestorage.app",
+    messagingSenderId: "190314181686",
+    appId: "1:190314181686:web:97b7f8674522bdbb4d5497",
+    measurementId: "G-VSGFFD435W"
+  };
+  const VAPID_KEY = "BL_cQd7DRtYCBhmcCC3PQ6lYF0vIVQPy-aCFuBbwuEgZ6LRXFTtRSYvmMfGzrzOGWb6rsTnqBHOs36lJ6Mv39kY";
+  let mdMessaging = null;
+  let mdSwRegistration = null;
 
-    // Send to the Google Apps Script gateway; it forwards the notification to ntfy.
-    if (navigator.sendBeacon && navigator.sendBeacon(endpoint, payload)) return;
-
-    fetch(endpoint, {
-      method: "POST",
-      body: payload,
-      mode: "no-cors",
-      keepalive: true
-    }).catch(error => console.warn("MD Decor notification gateway failed:", error));
+  async function initMDMessaging() {
+    if (!("serviceWorker" in navigator) || !window.firebase) return false;
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    mdSwRegistration = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+    if (!(await firebase.messaging.isSupported())) return false;
+    mdMessaging = firebase.messaging();
+    return true;
   }
 
-  notifyNtfyVisit();
+  async function getMDPushToken() {
+    if (!(await initMDMessaging())) throw new Error("هذا المتصفح لا يدعم إشعارات الويب.");
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") throw new Error("لم يتم السماح بالإشعارات.");
+    const token = await mdMessaging.getToken({
+      vapidKey: VAPID_KEY,
+      serviceWorkerRegistration: mdSwRegistration
+    });
+    if (!token) throw new Error("تعذر إنشاء رمز الإشعارات لهذا الجهاز.");
+    return token;
+  }
+
+  async function postMDGateway(payload) {
+    await fetch(PUSH_GATEWAY, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async function registerMDAdminDevice() {
+    const token = await getMDPushToken();
+    await postMDGateway({
+      action: "registerAdmin",
+      password: ADMIN_PASSWORD,
+      token,
+      platform: /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "ios" : "web"
+    });
+    alert("تم إرسال طلب تسجيل هذا الهاتف كجهاز الإدارة. سنختبر وصول الإشعار بعد ذلك.");
+  }
+
+  async function subscribeMDCustomer() {
+    const token = await getMDPushToken();
+    await postMDGateway({
+      action: "registerCustomer",
+      token,
+      platform: /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "ios" : "web"
+    });
+    alert("تم إرسال طلب الاشتراك. شكراً لاشتراكك بعروض MD Decor.");
+  }
+
+  function notifyMDVisit() {
+    const payload = {
+      action: "visit",
+      page: location.pathname,
+      time: new Date().toLocaleString("ar-IQ", { timeZone: "Asia/Baghdad" })
+    };
+    fetch(PUSH_GATEWAY, {
+      method: "POST",
+      mode: "no-cors",
+      keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify(payload)
+    }).catch(error => console.warn("MD visit notification failed:", error));
+  }
+
+  notifyMDVisit();
+  window.subscribeMDCustomer = subscribeMDCustomer;
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
