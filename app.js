@@ -348,15 +348,19 @@
   function updateMDBellVisibility() {
     const bell = document.getElementById("md-notification-bell");
     if (!bell) return;
-    bell.hidden = !("Notification" in window);
-    if (!bell.hidden && Notification.permission !== "granted") {
-      try { localStorage.removeItem("md_push_activated_v1"); } catch (_) {}
+    // The bell must remain visible in ordinary browsers as an installation guide.
+    bell.hidden = false;
+    if (isMDInstalledApp() && "Notification" in window &&
+        Notification.permission === "granted" &&
+        localStorage.getItem("md_push_activated_v1") === "1") {
+      moveMDBellToHeader(false);
     }
-    if (!bell.hidden && localStorage.getItem("md_push_activated_v1") === "1") moveMDBellToHeader(false);
   }
 
   async function restoreMDNotificationSubscription() {
-    if (!isMDInstalledApp() || Notification.permission !== "granted" || localStorage.getItem("md_push_activated_v1") === "1") return;
+    if (!isMDInstalledApp() || !("Notification" in window) ||
+        Notification.permission !== "granted" ||
+        localStorage.getItem("md_push_activated_v1") === "1") return;
     try {
       const token = await getMDPushToken();
       await postMDGateway({
@@ -399,12 +403,14 @@
   }
 
   async function subscribeMDCustomer() {
-    if (localStorage.getItem("md_push_activated_v1") === "1") {
-      openMDInbox();
-      return;
-    }
+    // In a normal browser the bell is educational only; push setup happens from the installed app.
     if (!isMDInstalledApp()) {
       showMDInstallGuide();
+      return;
+    }
+    if (localStorage.getItem("md_push_activated_v1") === "1" &&
+        "Notification" in window && Notification.permission === "granted") {
+      openMDInbox();
       return;
     }
     if (!("Notification" in window)) {
@@ -431,7 +437,6 @@
   }
 
   function setupMDNotificationBell() {
-    if (!("Notification" in window)) return;
     if (document.getElementById("md-notification-bell")) return;
     const bell = document.createElement("button");
     bell.type = "button";
@@ -441,7 +446,13 @@
     bell.title = "تفعيل الإشعارات";
     bell.innerHTML = '<span class="md-bell-icon" aria-hidden="true">🔔</span><span class="md-bell-count" hidden></span>';
     bell.addEventListener("click", () => {
-      if (localStorage.getItem("md_push_activated_v1") === "1" && Notification.permission === "granted") openMDInbox();
+      if (!isMDInstalledApp()) {
+        showMDInstallGuide();
+        return;
+      }
+      if ("Notification" in window &&
+          localStorage.getItem("md_push_activated_v1") === "1" &&
+          Notification.permission === "granted") openMDInbox();
       else subscribeMDCustomer();
     });
     document.body.appendChild(bell);
