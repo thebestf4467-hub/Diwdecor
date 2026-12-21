@@ -449,8 +449,7 @@
         token,
         platform: /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "ios" : "web"
       });
-      moveMDBellToHeader(true);
-      alert("تم إرسال طلب الاشتراك. أصبح الجرس الآن مركز إشعارات MD.");
+      await moveMDBellToHeader(true);
     } catch (error) {
       alert(error.message || "تعذر تفعيل الإشعارات. حاول مرة أخرى.");
       updateMDBellVisibility();
