@@ -345,3 +345,15 @@ body.admin-open { overflow: hidden !important; touch-action: none; }
     letter-spacing: 0 !important;
   }
 }
+
+/* MD Decor Web Push */
+.md-customer-push{max-width:1180px;margin:70px auto;padding:34px clamp(22px,5vw,64px);display:flex;align-items:center;justify-content:space-between;gap:28px;border:1px solid #c8a66a55;background:linear-gradient(120deg,#252019,#191714);border-radius:4px}
+.md-customer-push h2{margin:8px 0;font-size:clamp(21px,3vw,32px);font-weight:500}
+.md-customer-push p{margin:0;color:#bdb5a8;line-height:1.9;font-size:13px}
+.md-push-kicker{font:11px Manrope,sans-serif;letter-spacing:2px;color:#c8a66a}
+.md-push-admin{display:grid;gap:12px;margin:22px 0;padding:18px;border:1px solid #c8a66a55;background:#201d18}
+.md-push-admin h3{margin:0;color:#c8a66a}
+.md-push-admin label{display:grid;gap:7px;font-size:12px;color:#c9c0b3}
+.md-push-admin input,.md-push-admin textarea{width:100%;padding:12px;border:1px solid #ffffff30;background:#171512;color:#eee9df;border-radius:2px;font:inherit}
+.md-push-admin small{color:#aaa194;line-height:1.8}
+@media(max-width:650px){.md-customer-push{margin:42px 16px;padding:24px;display:grid}.md-customer-push .gold-button{width:100%;text-align:center}}
