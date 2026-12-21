@@ -174,6 +174,34 @@
     panel.setAttribute("aria-hidden", "true");
     document.body.classList.remove("admin-open");
   }
+  $("#mdRegisterAdmin")?.addEventListener("click", async () => {
+    try {
+      await registerMDAdminDevice();
+    } catch (error) {
+      alert(error.message || "تعذر تسجيل جهاز الإدارة.");
+    }
+  });
+
+  $("#mdSendPromo")?.addEventListener("click", async () => {
+    const title = $("#mdPromoTitle")?.value.trim();
+    const body = $("#mdPromoBody")?.value.trim();
+    if (!title || !body) {
+      alert("اكتب عنوان العرض وتفاصيله أولاً.");
+      return;
+    }
+    try {
+      await postMDGateway({
+        action: "sendPromo",
+        password: ADMIN_PASSWORD,
+        title,
+        body
+      });
+      alert("تم إرسال طلب الحملة إلى بوابة الإشعارات. تعذر تأكيد عدد الأجهزة المستلمة من المتصفح.");
+    } catch (error) {
+      alert("تعذر إرسال طلب الحملة: " + (error.message || error));
+    }
+  });
+
   $("#adminClose")?.addEventListener("click", closeAdminPanel);
   backdrop?.addEventListener("click", closeAdminPanel);
   document.addEventListener("keydown", event => {
