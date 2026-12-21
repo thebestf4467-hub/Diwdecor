@@ -357,3 +357,34 @@ body.admin-open { overflow: hidden !important; touch-action: none; }
 .md-push-admin input,.md-push-admin textarea{width:100%;padding:12px;border:1px solid #ffffff30;background:#171512;color:#eee9df;border-radius:2px;font:inherit}
 .md-push-admin small{color:#aaa194;line-height:1.8}
 @media(max-width:650px){.md-customer-push{margin:42px 16px;padding:24px;display:grid}.md-customer-push .gold-button{width:100%;text-align:center}}
+
+
+/* Always-visible opt-in prompt for installed and mobile visitors */
+.md-customer-push{
+  position:fixed;
+  z-index:120;
+  left:16px;
+  right:16px;
+  bottom:max(14px, env(safe-area-inset-bottom));
+  width:auto;
+  max-width:760px;
+  margin:0 auto;
+  padding:16px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  box-shadow:0 12px 44px #000b;
+  border:1px solid #c8a66a99;
+}
+.md-customer-push h2{font-size:clamp(16px,2vw,21px);margin:4px 0}
+.md-customer-push p{font-size:11px;line-height:1.6}
+.md-customer-push .gold-button{white-space:nowrap;flex-shrink:0;padding:13px 18px}
+@media(max-width:650px){
+  .md-customer-push{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));padding:13px 14px;display:flex;gap:10px}
+  .md-customer-push>div{min-width:0}
+  .md-customer-push h2{font-size:14px}
+  .md-customer-push p{font-size:10px}
+  .md-customer-push .md-push-kicker{font-size:9px}
+  .md-customer-push .gold-button{width:auto;font-size:11px;padding:11px 12px}
+}
