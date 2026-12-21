@@ -428,6 +428,7 @@
     document.body.appendChild(bell);
     updateMDBellVisibility();
     refreshMDBellCount();
+    restoreMDNotificationSubscription();
   }
 
   window.subscribeMDCustomer = subscribeMDCustomer;
