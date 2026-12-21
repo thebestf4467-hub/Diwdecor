@@ -63,6 +63,74 @@
   // نفحص التحديث عند كل فتح للموقع، بما فيه فتحه من أيقونة الشاشة الرئيسية.
   registerMDServiceWorker();
 
+  // Pull to refresh: اسحب الصفحة للأسفل من أعلى الصفحة ثم أفلتها.
+  function setupMDPullToRefresh() {
+    if (!("serviceWorker" in navigator)) return;
+    const indicator = document.createElement("div");
+    indicator.className = "md-pull-refresh";
+    indicator.setAttribute("role", "status");
+    indicator.setAttribute("aria-live", "polite");
+    indicator.innerHTML = '<span class="md-pull-refresh-spinner"></span><span class="md-pull-refresh-label">اسحب للأسفل للتحديث</span>';
+    document.body.appendChild(indicator);
+
+    let startY = 0;
+    let pulling = false;
+    let refreshing = false;
+    let pullDistance = 0;
+    const threshold = 82;
+    const label = indicator.querySelector(".md-pull-refresh-label");
+
+    document.addEventListener("touchstart", event => {
+      if (refreshing || window.scrollY > 2 || !event.touches || event.touches.length !== 1) return;
+      if (event.target.closest("button,a,input,textarea,select,.admin-panel,.md-customer-push")) return;
+      startY = event.touches[0].clientY;
+      pullDistance = 0;
+      pulling = true;
+    }, { passive: true });
+
+    document.addEventListener("touchmove", event => {
+      if (!pulling || refreshing || !event.touches || event.touches.length !== 1) return;
+      const distance = event.touches[0].clientY - startY;
+      if (distance <= 0 || window.scrollY > 2) {
+        indicator.classList.remove("is-pulling");
+        return;
+      }
+      pullDistance = distance;
+      if (distance > 8) event.preventDefault();
+      indicator.style.setProperty("--pull-progress", Math.min(distance / threshold, 1));
+      indicator.classList.add("is-pulling");
+      label.textContent = distance >= threshold ? "أفلت لتحديث MD" : "اسحب للأسفل للتحديث";
+    }, { passive: false });
+
+    const finishPull = async () => {
+      if (!pulling) return;
+      pulling = false;
+      if (pullDistance < threshold || refreshing) {
+        indicator.classList.remove("is-pulling");
+        return;
+      }
+      refreshing = true;
+      indicator.classList.add("is-refreshing");
+      label.textContent = "جاري تحديث MD…";
+      try {
+        const registration = await registerMDServiceWorker();
+        if (registration) await registration.update();
+      } catch (error) {
+        console.warn("[MD] Manual refresh check failed:", error);
+      }
+      label.textContent = "تم فحص التحديثات";
+      setTimeout(() => window.location.reload(), 450);
+    };
+
+    document.addEventListener("touchend", finishPull, { passive: true });
+    document.addEventListener("touchcancel", () => {
+      pulling = false;
+      indicator.classList.remove("is-pulling");
+    }, { passive: true });
+  }
+
+  setupMDPullToRefresh();
+
   async function initMDMessaging() {
     if (!("serviceWorker" in navigator) || !window.firebase) return false;
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
