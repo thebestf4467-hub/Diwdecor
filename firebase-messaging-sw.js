@@ -19,3 +19,33 @@ messaging.onBackgroundMessage((payload) => {
   // This handler intentionally avoids showing a duplicate notification.
   console.log("[MD Decor] Background message received:", payload);
 });
+
+
+// MD site update support: activate new versions immediately and refresh app files
+// from the network instead of keeping stale HTML, JavaScript, or CSS.
+self.addEventListener("install", event => {
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "MD_SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (
+    request.mode === "navigate" ||
+    /\\.(?:html?|js|css|json)$/i.test(url.pathname)
+  ) {
+    event.respondWith(fetch(request, { cache: "no-store" }));
+  }
+});
