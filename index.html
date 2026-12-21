@@ -12,7 +12,7 @@
 <link rel="manifest" href="/manifest.json?v=20261221-2">
 <link rel="apple-touch-icon" sizes="180x180" href="/app-icon.png?v=20261221-2">
 <link rel="icon" type="image/png" sizes="192x192" href="/app-icon.png?v=20261221-2">
-<link rel="stylesheet" href="styles.css?v=20261221-11">
+<link rel="stylesheet" href="styles.css?v=20261221-12">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
@@ -107,6 +107,53 @@
 
 </main>
 
+
+<section class="md-wheel-section" id="mdWheelSection" aria-labelledby="mdWheelTitle">
+  <div class="md-wheel-shell">
+    <div class="md-wheel-copy">
+      <span class="md-wheel-kicker">MD STUDIO · EXCLUSIVE REWARDS</span>
+      <h2 id="mdWheelTitle">الحظ <em>يبتسم لك.</em></h2>
+      <p>جرّب حظك واربح خصماً أو هدية من MD Studio.</p>
+      <button class="md-wheel-spin" id="mdWheelSpin" type="button">دوّر عجلة الحظ</button>
+      <p class="md-wheel-note" id="mdWheelStatus" aria-live="polite">فرصة واحدة لكل متصفح. تظهر بيانات الاستلام بعد الفوز.</p>
+    </div>
+    <div class="md-wheel-stage">
+      <span class="md-wheel-pointer" aria-hidden="true"></span>
+      <div class="md-wheel" id="mdPrizeWheel" role="img" aria-label="عجلة جوائز MD">
+        <span class="md-wheel-label label-0">خصم 5%</span>
+        <span class="md-wheel-label label-1">استشارة مجانية</span>
+        <span class="md-wheel-label label-2">خصم 10%</span>
+        <span class="md-wheel-label label-3">هدية من MD</span>
+        <span class="md-wheel-label label-4">خصم 15%</span>
+        <span class="md-wheel-label label-5">حظ أوفر</span>
+        <span class="md-wheel-label label-6">خصم 20%</span>
+        <span class="md-wheel-label label-7">هدية عند التعاقد</span>
+        <span class="md-wheel-center">MD</span>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="md-wheel-modal" id="mdWheelModal" aria-hidden="true">
+  <div class="md-wheel-dialog" role="dialog" aria-modal="true" aria-labelledby="mdWheelResultTitle">
+    <button type="button" class="md-wheel-close" id="mdWheelClose" aria-label="إغلاق">×</button>
+    <span class="md-wheel-kicker">MD STUDIO · YOUR REWARD</span>
+    <h2 id="mdWheelResultTitle">مبروك! ربحت</h2>
+    <div class="md-wheel-prize" id="mdWheelPrize"></div>
+    <p>حتى نحفظ جائزتك، اكتب اسمك ورقم هاتفك.</p>
+    <form id="mdWheelClaimForm" class="md-wheel-form">
+      <label>الاسم الكامل<input id="mdWheelName" name="name" autocomplete="name" maxlength="80" required placeholder="اكتب اسمك"></label>
+      <label>رقم الهاتف<input id="mdWheelPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required placeholder="07XXXXXXXXX"></label>
+      <button type="submit" id="mdWheelClaim">استلام جائزتي</button>
+      <small>تُستخدم بياناتك للتواصل معك بخصوص الجائزة فقط.</small>
+    </form>
+    <div class="md-wheel-success" id="mdWheelSuccess" hidden>
+      <strong>تم حفظ جائزتك بنجاح</strong>
+      <span>كود الجائزة</span><b id="mdWheelCode"></b>
+      <small>احتفظ بالكود واعرضه لفريق MD عند استخدام الجائزة.</small>
+    </div>
+  </div>
+</div>
+
 <div class="admin-entry" id="adminEntry" aria-live="polite"></div>
 <div class="admin-panel" id="adminPanel" aria-hidden="true">
   <div class="admin-panel-head">
@@ -122,7 +169,12 @@
     <button type="button" id="mdSendPromo" class="admin-save">إرسال العرض للمشتركين</button>
     <small>إشعارات الزيارات تصل إلى جهاز الإدارة المسجل فقط، والعروض تصل إلى الزبائن الذين وافقوا على الاشتراك.</small>
   </div>
-  <form id="workForm" class="admin-form">
+  
+  <div class="md-wheel-admin">
+    <div class="admin-list-head"><h3>جوائز عجلة الحظ</h3><button type="button" id="mdWheelRefresh" class="admin-reset">تحديث</button><span id="mdWheelCount">0</span></div>
+    <div id="mdWheelEntries" class="md-wheel-entries"><p class="admin-empty">اضغط تحديث لعرض الجوائز المسجلة.</p></div>
+  </div>
+\n  <form id="workForm" class="admin-form">
     <input type="hidden" id="workId">
     <label>عنوان المشروع<input id="workTitle" required maxlength="70" placeholder="مثال: دفء التفاصيل"></label>
     <label>التصنيف<select id="workCategory"><option value="interior">تصميم داخلي</option><option value="exterior">واجهات خارجية</option><option value="wood">MDF وأعمال خشبية</option></select></label>
@@ -137,6 +189,6 @@
   <p class="admin-footnote">ملاحظة: حفظ المشاريع يتم عبر Firebase Realtime Database. يجب تأمين صلاحيات الكتابة قبل نشر الموقع للعامة.</p>
 </div>
 <div class="admin-backdrop" id="adminBackdrop"></div>
-<script src="app.js?v=20261221-15"></script>
+<script src="app.js?v=20261221-16"></script>
 <script src="plant-effect.js" defer></script>
 </body></html>
