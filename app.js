@@ -172,7 +172,44 @@
     alert("تم إرسال طلب تسجيل هذا الهاتف كجهاز الإدارة. سنختبر وصول الإشعار بعد ذلك.");
   }
 
+  function isMDInstalledApp() {
+    return window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+  }
+
+  function showMDInstallGuide() {
+    const existing = document.getElementById("md-install-guide");
+    if (existing) existing.remove();
+    const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const guide = document.createElement("div");
+    guide.id = "md-install-guide";
+    guide.className = "md-guide-backdrop";
+    guide.innerHTML = `
+      <section class="md-guide-card" role="dialog" aria-modal="true" aria-labelledby="md-guide-title">
+        <button class="md-guide-close" type="button" aria-label="إغلاق">×</button>
+        <span class="md-push-kicker">MD STUDIO · NOTIFICATIONS</span>
+        <h2 id="md-guide-title">خطوة واحدة لتصلك العروض</h2>
+        <p>حتى تصلك إشعارات MD Decor على هذا الجهاز، لازم تضيف الموقع إلى الشاشة الرئيسية وتفتحه من الأيقونة.</p>
+        <ol>
+          ${ios
+            ? "<li>اضغط زر المشاركة <b>⤴</b> في Safari.</li><li>اختر <b>إضافة إلى الشاشة الرئيسية</b>.</li><li>اضغط <b>إضافة</b>، ثم افتح MD من الأيقونة الجديدة.</li>"
+            : "<li>افتح قائمة المتصفح.</li><li>اختر <b>إضافة إلى الشاشة الرئيسية</b> أو <b>تثبيت التطبيق</b>.</li><li>افتح MD من الأيقونة الجديدة.</li>"}
+        </ol>
+        <p class="md-guide-note">بعد فتح الموقع من الأيقونة، اضغط «تفعيل إشعارات العروض» واسمح بالإشعارات.</p>
+        <button class="gold-button md-guide-done" type="button">حسناً، فهمت</button>
+      </section>`;
+    document.body.appendChild(guide);
+    const close = () => guide.remove();
+    guide.querySelector(".md-guide-close").addEventListener("click", close);
+    guide.querySelector(".md-guide-done").addEventListener("click", close);
+    guide.addEventListener("click", event => { if (event.target === guide) close(); });
+  }
+
   async function subscribeMDCustomer() {
+    if (!isMDInstalledApp()) {
+      showMDInstallGuide();
+      return;
+    }
     const token = await getMDPushToken();
     await postMDGateway({
       action: "registerCustomer",
