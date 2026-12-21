@@ -118,7 +118,6 @@ export class MDWheel {
   }
 
   spin(request) {
-    const { deviceId } = {};
     return request.json().then(body => {
       const day = baghdadDay();
       const existing = this.sql.exec(
@@ -140,21 +139,20 @@ export class MDWheel {
       const chosen = available.find(p => (ticket -= p.weight) < 0) || available[available.length - 1];
 
       // Durable Object executes requests serially; the reservation and count update are one transaction.
-      this.sql.exec("BEGIN IMMEDIATE");
       try {
-        this.sql.exec(
-          "INSERT INTO spins (device_id, day, prize_id, prize_label, claimed, created_at) VALUES (?, ?, ?, ?, 0, ?)",
-          body.deviceId, day, chosen.id, chosen.label, new Date().toISOString()
-        );
-        if (chosen.dailyLimit !== null) {
+        this.state.storage.transactionSync(() => {
           this.sql.exec(
-            "INSERT INTO daily_counts (day, prize_id, count) VALUES (?, ?, 1) ON CONFLICT(day, prize_id) DO UPDATE SET count = count + 1",
-            day, chosen.id
+            "INSERT INTO spins (device_id, day, prize_id, prize_label, claimed, created_at) VALUES (?, ?, ?, ?, 0, ?)",
+            body.deviceId, day, chosen.id, chosen.label, new Date().toISOString()
           );
-        }
-        this.sql.exec("COMMIT");
+          if (chosen.dailyLimit !== null) {
+            this.sql.exec(
+              "INSERT INTO daily_counts (day, prize_id, count) VALUES (?, ?, 1) ON CONFLICT(day, prize_id) DO UPDATE SET count = count + 1",
+              day, chosen.id
+            );
+          }
+        });
       } catch (error) {
-        this.sql.exec("ROLLBACK");
         if (String(error).includes("UNIQUE")) {
           const again = this.sql.exec("SELECT prize_id, prize_label, claimed, code FROM spins WHERE device_id = ?", body.deviceId).toArray()[0];
           if (again) return Response.json({ alreadyPlayed: true, prizeId: again.prize_id, prize: again.prize_label, claimed: Boolean(again.claimed), code: again.code || null });
