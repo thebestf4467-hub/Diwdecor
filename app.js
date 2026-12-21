@@ -330,7 +330,25 @@
     const bell = document.getElementById("md-notification-bell");
     if (!bell) return;
     bell.hidden = !("Notification" in window);
-    if (!bell.hidden && (localStorage.getItem("md_push_activated_v1") === "1" || Notification.permission === "granted")) moveMDBellToHeader(false);
+    if (!bell.hidden && Notification.permission !== "granted") {
+      try { localStorage.removeItem("md_push_activated_v1"); } catch (_) {}
+    }
+    if (!bell.hidden && localStorage.getItem("md_push_activated_v1") === "1") moveMDBellToHeader(false);
+  }
+
+  async function restoreMDNotificationSubscription() {
+    if (!isMDInstalledApp() || Notification.permission !== "granted" || localStorage.getItem("md_push_activated_v1") === "1") return;
+    try {
+      const token = await getMDPushToken();
+      await postMDGateway({
+        action: "registerCustomer",
+        token,
+        platform: /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "ios" : "web"
+      });
+      moveMDBellToHeader(false);
+    } catch (error) {
+      console.warn("[MD] Could not restore notification subscription:", error);
+    }
   }
 
   function showMDInstallGuide() {
@@ -404,7 +422,7 @@
     bell.title = "تفعيل الإشعارات";
     bell.innerHTML = '<span class="md-bell-icon" aria-hidden="true">🔔</span><span class="md-bell-count" hidden></span>';
     bell.addEventListener("click", () => {
-      if (localStorage.getItem("md_push_activated_v1") === "1") openMDInbox();
+      if (localStorage.getItem("md_push_activated_v1") === "1" && Notification.permission === "granted") openMDInbox();
       else subscribeMDCustomer();
     });
     document.body.appendChild(bell);
