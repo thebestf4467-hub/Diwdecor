@@ -503,24 +503,26 @@ html{overscroll-behavior-y:contain}
 
 
 /* Floating notification bell */
-.md-notification-bell{
-  position:fixed!important;
-  z-index:4500!important;
-  left:16px!important;
-  right:auto!important;
-  top:50%!important;
-  transform:translateY(-50%)!important;
-  width:54px!important;height:54px!important;
-  display:grid!important;place-items:center!important;
-  border:1px solid #c8a66a!important;border-radius:50%!important;
-  background:rgba(25,22,18,.94)!important;
-  color:#f0d6a4!important;font-size:25px!important;
-  box-shadow:0 7px 24px #0008!important;
-  cursor:pointer!important;
-  -webkit-tap-highlight-color:transparent;
-}
-.md-notification-bell:active{transform:translateY(-50%) scale(.94)!important}
+.md-notification-bell{z-index:4500;display:grid;place-items:center;position:relative;flex:0 0 auto;width:42px;height:42px;padding:0;border:1px solid #c8a66a;border-radius:50%;background:rgba(25,22,18,.94);color:#f0d6a4;font-size:21px;box-shadow:0 7px 24px #0005;cursor:pointer;line-height:1;-webkit-tap-highlight-color:transparent}
+.md-notification-bell.is-floating{position:fixed;left:16px;bottom:24px;width:54px;height:54px;font-size:25px;box-shadow:0 7px 24px #0008}
+.md-notification-bell.is-header{position:relative;left:auto;right:auto;bottom:auto;top:auto}
+.md-notification-bell.has-activated{background:#c8a66a;color:#211b12;border-color:#e2c58f}
+.md-notification-bell:active{scale:.94}
 .md-notification-bell[hidden]{display:none!important}
-@media(max-width:650px){
-  .md-notification-bell{left:12px!important;width:48px!important;height:48px!important;font-size:22px!important}
-}
+.md-bell-count{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border:2px solid #171512;border-radius:20px;background:#c85d48;color:#fff;font:700 9px/1 Manrope,sans-serif}
+.md-bell-count[hidden]{display:none!important}
+.md-inbox-backdrop{position:fixed;inset:0;z-index:7000;display:flex;align-items:flex-start;justify-content:center;padding:calc(18px + env(safe-area-inset-top)) 14px 18px;background:#080706b8;backdrop-filter:blur(8px);direction:rtl;font-family:"Alexandria",sans-serif}
+.md-inbox{width:min(100%,480px);max-height:min(78svh,720px);overflow:hidden;display:flex;flex-direction:column;color:#eee9df;background:#1d1a16;border:1px solid #c8a66a;border-radius:12px;box-shadow:0 22px 70px #000b;animation:mdInboxEnter .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes mdInboxEnter{from{opacity:0;transform:translateY(-12px) scale(.985)}to{opacity:1;transform:none}}
+.md-inbox-head{display:flex;align-items:center;justify-content:space-between;padding:19px 20px;border-bottom:1px solid #ffffff20}
+.md-inbox-head h2{margin:7px 0 0;font-size:21px}
+.md-inbox-close{width:34px;height:34px;border:1px solid #ffffff25;border-radius:50%;background:none;color:#eee9df;font-size:23px}
+.md-inbox-list{overflow:auto;padding:8px 18px 18px}
+.md-inbox-item{padding:16px 14px;margin-top:10px;border:1px solid #ffffff17;border-radius:8px;background:#ffffff06}
+.md-inbox-item.is-unread{border-color:#c8a66a70;background:#c8a66a0c}
+.md-inbox-item h3{margin:0 0 7px;font-size:14px;color:#e6c58e}
+.md-inbox-item p{margin:0;color:#d0c8bb;font-size:12px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.md-inbox-item time{display:block;margin-top:10px;color:#958b7c;font:10px Manrope,sans-serif}
+.md-inbox-empty{padding:34px 12px;text-align:center;color:#d0c8bb;font-size:13px;line-height:2}
+@media(max-width:650px){.md-notification-bell.is-floating{left:12px;bottom:22px;width:50px;height:50px;font-size:22px}.md-notification-bell.is-header{width:38px;height:38px;font-size:19px;margin-inline:2px}.md-inbox-backdrop{padding:calc(10px + env(safe-area-inset-top)) 10px 10px}.md-inbox{max-height:82svh}}
+@media(prefers-reduced-motion:reduce){.md-notification-bell,.md-inbox{animation:none!important;transition:none!important}}
