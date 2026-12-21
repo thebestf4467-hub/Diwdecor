@@ -326,11 +326,6 @@
     const from = bell.getBoundingClientRect();
 
     if (animate && from.width) {
-      bell.classList.add("is-spinning");
-      await new Promise(resolve => {
-        bell.addEventListener("animationend", resolve, { once: true });
-        window.setTimeout(resolve, 2400);
-      });
       bell.classList.remove("is-spinning");
       bell.classList.add("is-glowing");
       await new Promise(resolve => window.setTimeout(resolve, 620));
@@ -369,7 +364,27 @@
   function updateMDBellVisibility() {
     const bell = document.getElementById("md-notification-bell");
     if (!bell) return;
-    // The bell must remain visible in ordinary browsers as an installation guide.
+    // Keep the bell out of the welcome intro; reveal it only after the intro finishes.
+    const intro = document.getElementById("mdWelcomeIntro");
+    if (intro && !intro.dataset.finished) {
+      bell.hidden = true;
+      if (!intro.dataset.bellRevealBound) {
+        intro.dataset.bellRevealBound = "1";
+        intro.addEventListener("animationend", event => {
+          if (event.target !== intro) return;
+          intro.dataset.finished = "1";
+          const currentBell = document.getElementById("md-notification-bell");
+          if (currentBell) currentBell.hidden = false;
+        }, { once: true });
+        window.setTimeout(() => {
+          intro.dataset.finished = "1";
+          const currentBell = document.getElementById("md-notification-bell");
+          if (currentBell) currentBell.hidden = false;
+        }, 4600);
+      }
+      return;
+    }
+    // The bell remains available in ordinary browsers as an installation guide.
     bell.hidden = false;
     if (isMDInstalledApp() && "Notification" in window &&
         Notification.permission === "granted" &&
