@@ -388,3 +388,45 @@ body.admin-open { overflow: hidden !important; touch-action: none; }
   .md-customer-push .md-push-kicker{font-size:9px}
   .md-customer-push .gold-button{width:auto;font-size:11px;padding:11px 12px}
 }
+
+
+/* MD Studio — native-feeling pull to refresh */
+.md-pull-refresh{
+  position:fixed;
+  z-index:3000;
+  top:calc(env(safe-area-inset-top) + 8px);
+  left:50%;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 18px;
+  border:1px solid #c8a66a66;
+  border-radius:999px;
+  background:rgba(23,21,18,.96);
+  color:#eee9df;
+  box-shadow:0 8px 28px #0008;
+  font-family:"Alexandria",sans-serif;
+  font-size:11px;
+  white-space:nowrap;
+  opacity:0;
+  pointer-events:none;
+  transform:translate(-50%,-145%);
+  transition:transform .18s ease,opacity .18s ease;
+}
+.md-pull-refresh.is-pulling{
+  opacity:1;
+  transform:translate(-50%,0);
+}
+.md-pull-refresh-spinner{
+  width:15px;
+  height:15px;
+  border:2px solid #c8a66a55;
+  border-top-color:#c8a66a;
+  border-radius:50%;
+  transform:rotate(calc(var(--pull-progress,0) * 300deg));
+}
+.md-pull-refresh.is-refreshing .md-pull-refresh-spinner{
+  animation:mdPullSpin .7s linear infinite;
+}
+@keyframes mdPullSpin{to{transform:rotate(360deg)}}
+html{overscroll-behavior-y:contain}
