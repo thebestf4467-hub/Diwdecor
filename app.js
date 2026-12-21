@@ -908,7 +908,7 @@
     spinButton.textContent = "تم استخدام فرصتك";
     wheelStatus.textContent = "شكراً لمشاركتك. تم تسجيل جائزتك من هذا المتصفح.";
   } else if (pendingWheelReward) {
-    spinButton.disabled = true;
+    spinButton.disabled = false;
     spinButton.textContent = "أكمل استلام جائزتك";
     showWheelModal();
   }
@@ -918,6 +918,7 @@
     return wheelRewards.find(item => (value -= item.weight) < 0) || wheelRewards[0];
   }
   spinButton?.addEventListener("click", async () => {
+    if (pendingWheelReward) { showWheelModal(); return; }
     if (spinButton.disabled || localStorage.getItem(wheelUsedKey) === "1") return;
     spinButton.disabled = true;
     wheelStatus.textContent = "العجلة تدور...";
@@ -997,10 +998,7 @@
   const originalOpenAdminPanel = openAdminPanel;
   openAdminPanel = function() { originalOpenAdminPanel(); loadWheelEntries(); };
   
-  <div class="md-wheel-admin">
-    <div class="admin-list-head"><h3>جوائز عجلة الحظ</h3><button type="button" id="mdWheelRefresh" class="admin-reset">تحديث</button><span id="mdWheelCount">0</span></div>
-    <div id="mdWheelEntries" class="md-wheel-entries"><p class="admin-empty">اضغط تحديث لعرض الجوائز المسجلة.</p></div>
-  </div>
+
 
   loadWorks();
 })();
