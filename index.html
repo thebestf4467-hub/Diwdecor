@@ -147,5 +147,31 @@
 </div>
 <div class="admin-backdrop" id="adminBackdrop"></div>
 <script src="app.js?v=20261221-17"></script>
+<script>
+/* MD seasonal Santa hats: decorate the first character of visible page headings only */
+(function(){
+ if(document.documentElement.dataset.mdSantaLetters) return;
+ document.documentElement.dataset.mdSantaLetters="1";
+ document.querySelectorAll("main h1, main h2").forEach(function(heading){
+   if(heading.querySelector(".md-santa-letter")) return;
+   var walker=document.createTreeWalker(heading,NodeFilter.SHOW_TEXT);
+   var node;
+   while((node=walker.nextNode())){
+     var chars=Array.from(node.nodeValue), index=chars.findIndex(function(ch){return ch.trim()!=="";});
+     if(index<0) continue;
+     var letter=chars[index], before=chars.slice(0,index).join(""), after=chars.slice(index+1).join("");
+     var span=document.createElement("span");
+     span.className="md-santa-letter";
+     span.textContent=letter;
+     var fragment=document.createDocumentFragment();
+     if(before) fragment.appendChild(document.createTextNode(before));
+     fragment.appendChild(span);
+     if(after) fragment.appendChild(document.createTextNode(after));
+     node.parentNode.replaceChild(fragment,node);
+     break;
+   }
+ });
+})();
+</script>
 <script src="plant-effect.js" defer></script>
 </body></html>
