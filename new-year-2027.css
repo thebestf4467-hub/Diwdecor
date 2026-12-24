@@ -195,3 +195,18 @@
  .philosophy-bottom{font-size:7px;gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.philosophy-reindeer-front{animation:none}}
+
+
+/* MD Philosophy spacing refinement 2: lift copy and reduce foreground deer */
+@media(max-width:600px){
+ .philosophy-grid{transform:translateY(-76px);padding-bottom:330px}
+ .philosophy-reindeer-front{width:min(76vw,340px);right:-22px;bottom:54px}
+}
+@media(min-width:601px) and (max-width:900px){
+ .philosophy-grid{transform:translateY(-54px)}
+ .philosophy-reindeer-front{width:min(72vw,440px);bottom:40px;right:-12px}
+}
+@media(min-width:901px){
+ .philosophy-grid{transform:translateY(-38px)}
+ .philosophy-reindeer-front{width:clamp(280px,40vw,560px)}
+}
