@@ -346,3 +346,17 @@ body.md-ny-lock{overflow:hidden!important}
 @keyframes mdNYDiscountGlow{0%,100%{text-shadow:0 0 18px #e1b86a55,0 12px 40px #0008}50%{text-shadow:0 0 38px #f1d69a99,0 12px 50px #0009}}
 @media(max-width:600px){.md-ny-experience-bg{background-position:48% center}.md-ny-steps{min-height:70vh}.md-ny-step{padding:52px 8px}.md-ny-skip{right:16px}.md-ny-footnote{font-size:7px;letter-spacing:1.7px}}
 @media(prefers-reduced-motion:reduce){.md-ny-experience-bg,.md-ny-snow,.md-ny-discount{animation:none!important}.md-ny-step{transition:none!important}}
+
+
+/* MD New Year 2027 — minimal black-to-dark-gold welcome backdrop */
+.md-ny-experience{
+ background:radial-gradient(ellipse at 50% 88%,rgba(115,78,28,.22),transparent 66%),linear-gradient(160deg,#050505 0%,#0b0a08 42%,#171109 76%,#080706 100%)!important;
+}
+.md-ny-experience-bg{
+ background-image:radial-gradient(ellipse at 50% 100%,rgba(161,116,49,.15),transparent 62%),linear-gradient(155deg,#050505 0%,#0b0a08 48%,#171109 100%)!important;
+ background-color:#080706!important;transform:none!important;animation:none!important;
+}
+.md-ny-experience-vignette{
+ background:radial-gradient(ellipse at 50% 45%,transparent 0%,rgba(0,0,0,.12) 52%,rgba(0,0,0,.42) 100%),linear-gradient(180deg,rgba(0,0,0,.12),transparent 28%,rgba(0,0,0,.18))!important;
+}
+.md-ny-snow{opacity:.72}
