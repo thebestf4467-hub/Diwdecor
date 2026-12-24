@@ -61,3 +61,13 @@
 .contact footer{border-top-color:#c8a66a55}
 .md-newyear-bar{box-shadow:0 5px 26px #0009,0 1px 0 #f1d59a22}
 @media(max-width:900px){.work-section:before{top:5%;left:0;font-size:120px}.statement:after{font-size:13px;letter-spacing:8px}.project-card:after{inset:7px}}
+
+
+/* Replace the CSS-built tree with the approved full-scene artwork */
+.md-holiday-stage{display:none!important}
+.md-holiday-image{position:absolute;z-index:2;left:clamp(18px,5vw,86px);top:50%;width:clamp(300px,43vw,650px);height:min(76vh,690px);transform:translateY(-48%);pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:visible;animation:mdSceneArrive 1.25s cubic-bezier(.2,.8,.2,1) both}
+.md-holiday-image img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 24px 34px #0008)}
+@keyframes mdSceneArrive{from{opacity:0;transform:translateY(-43%) scale(.97)}to{opacity:1;transform:translateY(-48%) scale(1)}}
+@media(max-width:900px){.md-holiday-image{left:0;top:50%;width:min(58vw,390px);height:62vh;transform:translateY(-48%);opacity:.96}.hero-content{position:relative;z-index:5}}
+@media(max-width:600px){.md-holiday-image{left:-28px;top:47%;width:min(76vw,330px);height:55vh;opacity:.88}.hero-content{padding-bottom:120px}}
+@media(prefers-reduced-motion:reduce){.md-holiday-image{animation:none!important}}
