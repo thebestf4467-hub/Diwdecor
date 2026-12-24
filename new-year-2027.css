@@ -138,3 +138,60 @@
   .hero-description{margin:8px 0 12px}
 }
 @media(prefers-reduced-motion:reduce){.hero-image{animation:none!important;transform:none!important}}
+
+
+/* MD Philosophy: layered fantasy sleigh scene + foreground reindeer breakout */
+.philosophy{
+  position:relative;
+  isolation:isolate;
+  overflow:visible!important;
+  min-height:980px;
+  background:#11151e!important;
+  color:#f4eee4!important;
+  z-index:2;
+}
+.philosophy-scene{position:absolute;inset:0 0 -1px;z-index:-1;overflow:visible;pointer-events:none}
+.philosophy-scene-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 44%;opacity:.96}
+.philosophy-scene-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,20,.46) 0%,rgba(8,12,20,.24) 35%,rgba(8,12,20,.45) 65%,rgba(8,12,20,.92) 100%),linear-gradient(90deg,rgba(8,12,20,.25),transparent 55%,rgba(8,12,20,.22))}
+.philosophy .section-kicker,.philosophy .philosophy-grid,.philosophy .philosophy-bottom{position:relative;z-index:4}
+.philosophy .section-kicker{color:#f3e7d1}
+.philosophy .section-kicker i{background:#d5b477}
+.philosophy .section-kicker small,.philosophy .philosophy-copy small,.philosophy .philosophy-bottom{color:#e1d2b9}
+.philosophy h2{color:#fff8ed;text-shadow:0 3px 24px #0008}
+.philosophy h2 em{color:#e1bd79}
+.philosophy-copy p{color:#fff8ed;text-shadow:0 2px 16px #000b}
+.philosophy .quote-mark{color:#e1bd79}
+.philosophy .philosophy-bottom{border-color:#d7c29b66}
+.philosophy-reindeer-front{
+  position:absolute;
+  z-index:5;
+  width:clamp(300px,48vw,660px);
+  height:auto;
+  right:clamp(-48px,4vw,70px);
+  bottom:-155px;
+  object-fit:contain;
+  filter:drop-shadow(0 22px 30px rgba(0,0,0,.48));
+  transform:rotate(-2deg);
+  transform-origin:50% 80%;
+  animation:mdReindeerLeap 6s ease-in-out infinite;
+}
+@keyframes mdReindeerLeap{0%,100%{transform:translate3d(0,0,0) rotate(-2deg)}50%{transform:translate3d(-5px,-12px,0) rotate(-1deg)}}
+.work-section{position:relative;z-index:1}
+@media(max-width:900px){
+ .philosophy{min-height:1040px;padding-bottom:70px}
+ .philosophy-scene-bg{object-position:48% center}
+ .philosophy-grid{padding-bottom:350px}
+ .philosophy-reindeer-front{width:min(82vw,500px);right:-28px;bottom:-128px}
+ .philosophy-bottom{position:relative;z-index:6}
+}
+@media(max-width:600px){
+ .philosophy{min-height:1050px;padding-left:25px;padding-right:25px}
+ .philosophy-scene-bg{object-position:48% center}
+ .philosophy-grid{padding-top:55px;padding-bottom:340px;gap:20px}
+ .philosophy h2{font-size:clamp(48px,11vw,62px)}
+ .philosophy-copy{max-width:88%;margin-left:auto}
+ .philosophy-copy p{font-size:14px;line-height:2}
+ .philosophy-reindeer-front{width:min(88vw,390px);right:-36px;bottom:-112px}
+ .philosophy-bottom{font-size:7px;gap:12px}
+}
+@media(prefers-reduced-motion:reduce){.philosophy-reindeer-front{animation:none}}
