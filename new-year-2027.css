@@ -360,3 +360,12 @@ body.md-ny-lock{overflow:hidden!important}
  background:radial-gradient(ellipse at 50% 45%,transparent 0%,rgba(0,0,0,.12) 52%,rgba(0,0,0,.42) 100%),linear-gradient(180deg,rgba(0,0,0,.12),transparent 28%,rgba(0,0,0,.18))!important;
 }
 .md-ny-snow{opacity:.72}
+
+
+/* MD Reindeer mobile vertical lift — keep foreground deer clear of the bottom edge */
+@media(max-width:600px){
+ .philosophy-reindeer-front{
+  bottom:105px!important;
+  transform:translateY(-12px) rotate(-2deg)!important;
+ }
+}
