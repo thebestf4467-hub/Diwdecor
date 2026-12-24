@@ -307,3 +307,42 @@
  .philosophy-reindeer-front{bottom:-155px}
  .work-section{padding-top:210px}
 }
+
+
+/* MD New Year 2027 — three-step welcome experience */
+.md-ny-experience{position:fixed!important;inset:0!important;z-index:3000!important;display:grid!important;place-items:center!important;overflow:hidden!important;pointer-events:auto!important;opacity:1!important;visibility:visible!important;color:#f7f0e4;background:#100f0d!important;animation:none!important}
+.md-ny-experience-bg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,8,.28),rgba(8,8,8,.76)),url('/assets/new-year-2027.webp') center 42%/cover no-repeat;transform:scale(1.025);animation:mdNYBgDrift 18s ease-in-out infinite alternate}
+.md-ny-experience-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 8%,rgba(8,7,6,.2) 58%,rgba(8,7,6,.82) 100%),linear-gradient(90deg,#08070655,#08070612 50%,#08070655)}
+.md-ny-snow{position:absolute;inset:-20%;pointer-events:none;opacity:.62;background-image:radial-gradient(2px 2px at 12% 18%,#fff 98%,transparent),radial-gradient(2px 2px at 72% 28%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 43% 66%,#fff 98%,transparent),radial-gradient(2px 2px at 86% 78%,#fff 98%,transparent),radial-gradient(1px 1px at 28% 88%,#fff 98%,transparent);background-size:230px 260px;animation:mdNYSnowfall 16s linear infinite}
+.md-ny-skip{position:absolute;z-index:5;top:max(22px,env(safe-area-inset-top));right:22px;border:1px solid #d7bd8b66;border-radius:30px;background:#17140f66;color:#eee2cb;padding:9px 15px;font:12px Alexandria, sans-serif;backdrop-filter:blur(12px)}
+.md-ny-skip span{margin-inline-start:8px;color:#d9bd83;font-size:16px}
+.md-ny-progress{position:absolute;z-index:4;top:max(30px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:7px;width:112px}
+.md-ny-progress span{height:2px;flex:1;background:#ffffff55;transition:background .35s,box-shadow .35s}
+.md-ny-progress span.is-active{background:#e3c27f;box-shadow:0 0 10px #e3c27f99}
+.md-ny-steps{position:relative;z-index:2;width:min(90vw,560px);min-height:min(66vh,590px);display:grid;place-items:center;text-align:center}
+.md-ny-step{grid-area:1/1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;transform:translateY(20px) scale(.985);transition:opacity .55s ease,transform .65s cubic-bezier(.2,.75,.2,1),visibility .55s;padding:38px 12px}
+.md-ny-step.is-active{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.md-ny-eyebrow{color:#d8bd89;font:500 9px Manrope,sans-serif;letter-spacing:clamp(2px,.8vw,4px);margin-bottom:24px}
+.md-ny-monogram,.md-ny-final-mark{font:300 clamp(90px,22vw,142px)/.85 Manrope,sans-serif;letter-spacing:-.1em;color:#f2eadc;text-shadow:0 0 32px #d2ad6a55}
+.md-ny-monogram i{display:inline-block;width:9px;height:9px;background:#d7b675;vertical-align:baseline;margin-right:10px;box-shadow:0 0 18px #e6c27b}
+.md-ny-rule{width:90px;height:1px;background:linear-gradient(90deg,transparent,#d8b879,transparent);margin:28px 0}
+.md-ny-kicker,.md-ny-offer-caption{color:#d5c6aa;font:500 10px Manrope,sans-serif;letter-spacing:2px;margin:0 0 14px}
+.md-ny-step h1{font:700 clamp(34px,8vw,56px)/1.5 Alexandria,sans-serif;margin:0;color:#f7f0e5}
+.md-ny-step h1 em{font-style:normal;color:#dfbd7b}
+.md-ny-step h2{font:700 clamp(26px,6vw,38px)/1.5 Alexandria,sans-serif;color:#f7f0e5;margin:4px 0 10px}
+.md-ny-description{max-width:440px;color:#e8decd;font:400 clamp(13px,3.3vw,16px)/2 Alexandria,sans-serif;margin:12px auto 26px}
+.md-ny-action{min-width:205px;min-height:54px;border:1px solid #e2c17f;background:linear-gradient(115deg,#e7cc91,#c9a76a);color:#1a1711;padding:14px 24px;font:700 14px Alexandria,sans-serif;box-shadow:0 10px 36px #0005;transition:transform .25s,box-shadow .25s}
+.md-ny-action:active{transform:scale(.97)}
+.md-ny-action span{display:inline-block;margin-inline-start:18px;font-size:20px;vertical-align:-2px}
+.md-ny-discount{font:300 clamp(112px,31vw,190px)/.9 Manrope,sans-serif;letter-spacing:-.09em;color:#e5c47e;text-shadow:0 0 22px #e1b86a66,0 12px 40px #0008;margin:0 0 12px;animation:mdNYDiscountGlow 2.8s ease-in-out infinite}
+.md-ny-discount span{font-size:.48em;vertical-align:top;letter-spacing:-.04em}
+.md-ny-validity{border-top:1px solid #d8bd8955;border-bottom:1px solid #d8bd8955;color:#e7d3ae;padding:10px 18px;margin:0 0 25px;font:500 12px Alexandria,sans-serif}
+.md-ny-final-mark{font-size:clamp(78px,18vw,112px);margin-bottom:28px}
+.md-ny-footnote{position:absolute;z-index:3;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#c9b99b;font:8px Manrope,sans-serif;letter-spacing:2.6px}
+.md-ny-experience.is-leaving{opacity:0;visibility:hidden;transition:opacity .85s ease,visibility .85s}
+body.md-ny-lock{overflow:hidden!important}
+@keyframes mdNYBgDrift{from{transform:scale(1.025) translateY(0)}to{transform:scale(1.09) translateY(-1.2%)}}
+@keyframes mdNYSnowfall{from{transform:translate3d(0,-4%,0)}to{transform:translate3d(-2%,8%,0)}}
+@keyframes mdNYDiscountGlow{0%,100%{text-shadow:0 0 18px #e1b86a55,0 12px 40px #0008}50%{text-shadow:0 0 38px #f1d69a99,0 12px 50px #0009}}
+@media(max-width:600px){.md-ny-experience-bg{background-position:48% center}.md-ny-steps{min-height:70vh}.md-ny-step{padding:52px 8px}.md-ny-skip{right:16px}.md-ny-footnote{font-size:7px;letter-spacing:1.7px}}
+@media(prefers-reduced-motion:reduce){.md-ny-experience-bg,.md-ny-snow,.md-ny-discount{animation:none!important}.md-ny-step{transition:none!important}}

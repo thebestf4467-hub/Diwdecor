@@ -18,17 +18,42 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
 <body>
-<div class="md-welcome-intro" id="mdWelcomeIntro" role="status" aria-label="MD Studio">
-  <div class="md-welcome-curtain md-welcome-curtain-top"></div>
-  <div class="md-welcome-curtain md-welcome-curtain-bottom"></div>
-  <div class="md-welcome-inner">
-    <span class="md-welcome-overline">A SPACE. A SIGNATURE.</span>
-    <span class="md-welcome-mark"><i></i>MD</span>
-    <span class="md-welcome-name">MOHAMMAD AL-BAAJ</span>
-    <span class="md-welcome-line"></span>
-    <span class="md-welcome-service">INTERIOR <b>·</b> EXTERIOR</span>
-    <span class="md-welcome-tagline tagline-ar">ما وراء المألوف</span>
+<div class="md-welcome-intro md-ny-experience" id="mdWelcomeIntro" role="dialog" aria-modal="true" aria-label="احتفال MD برأس السنة 2027">
+  <div class="md-ny-experience-bg"></div>
+  <div class="md-ny-experience-vignette"></div>
+  <div class="md-ny-snow" aria-hidden="true"></div>
+  <button class="md-ny-skip" id="mdNYSkip" type="button">تخطي <span aria-hidden="true">×</span></button>
+  <div class="md-ny-progress" aria-label="خطوات الترحيب">
+    <span class="is-active"></span><span></span><span></span>
   </div>
+  <main class="md-ny-steps">
+    <section class="md-ny-step is-active" data-step="0" aria-hidden="false">
+      <span class="md-ny-eyebrow">MOHAMMAD AL-BAAJ · MD STUDIO</span>
+      <div class="md-ny-monogram"><i></i>MD</div>
+      <span class="md-ny-rule"></span>
+      <p class="md-ny-kicker">A NEW CHAPTER BEGINS</p>
+      <h1>أهلاً بك في<br><em>عام 2027</em></h1>
+      <p class="md-ny-description">عام جديد، تفاصيل استثنائية، وحكايات أجمل نصنعها معاً.</p>
+      <button class="md-ny-action" type="button" data-next>ابدأ الاحتفال <span>←</span></button>
+    </section>
+    <section class="md-ny-step" data-step="1" aria-hidden="true">
+      <span class="md-ny-eyebrow">A NEW YEAR GIFT FROM MD</span>
+      <p class="md-ny-offer-caption">هدية خاصة بمناسبة العام الجديد</p>
+      <div class="md-ny-discount" dir="ltr">27<span>%</span></div>
+      <h2>خصم رأس السنة</h2>
+      <p class="md-ny-description">على جميع خدمات التصميم والتنفيذ من MD.</p>
+      <div class="md-ny-validity">ساري طوال شهر يناير 2027</div>
+      <button class="md-ny-action" type="button" data-next>اكتشف عالم MD <span>←</span></button>
+    </section>
+    <section class="md-ny-step" data-step="2" aria-hidden="true">
+      <span class="md-ny-eyebrow">YOUR SPACE. YOUR STORY.</span>
+      <div class="md-ny-final-mark">MD</div>
+      <h2>لنبدأ حكاية جديدة</h2>
+      <p class="md-ny-description">اكتشف أعمالنا، واستلهم مساحتك القادمة.</p>
+      <button class="md-ny-action" id="mdNYEnter" type="button">الدخول إلى الموقع <span>←</span></button>
+    </section>
+  </main>
+  <div class="md-ny-footnote">INTERIOR · EXTERIOR · 3D DESIGN</div>
 </div>
 <div class="page-progress" aria-hidden="true"><span></span></div>
 <div class="md-newyear-bar" role="note" aria-label="احتفال رأس السنة 2027"><span class="md-ny-message">عام جديد، تفاصيل استثنائية</span><span class="md-ny-separator" aria-hidden="true">✧</span><span class="md-ny-year" dir="ltr">WELCOME 2027</span></div>
@@ -147,6 +172,7 @@
 </div>
 <div class="admin-backdrop" id="adminBackdrop"></div>
 <script src="app.js?v=20261221-17"></script>
+<script src="welcome-2027.js?v=1" defer></script>
 
 <script src="plant-effect.js" defer></script>
 </body></html>
