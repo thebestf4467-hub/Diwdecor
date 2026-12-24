@@ -458,3 +458,12 @@ body.md-ny-lock{overflow:hidden!important}
   padding-top:80px!important;
  }
 }
+
+
+/* MD mobile deer position: lower foreground subject */
+@media(max-width:600px){
+ .philosophy-reindeer-front{
+  bottom:28px!important;
+  transform:translateY(0) rotate(-2deg)!important;
+ }
+}
