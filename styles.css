@@ -557,3 +557,8 @@ body{
  .philosophy-scene{max-width:100vw}
  .philosophy-reindeer-front{max-width:100vw}
 }
+
+.md-customer-code-pill{position:absolute;left:148px;top:50%;transform:translateY(-50%);z-index:101;min-height:38px;padding:0 12px;border:1px solid #c8a66a;border-radius:22px;background:rgba(25,22,18,.96);color:#f0d6a4;font:600 10px Manrope,sans-serif;letter-spacing:.3px;box-shadow:0 7px 24px #0008;cursor:pointer;white-space:nowrap}
+.md-customer-code-pill[hidden]{display:none!important}
+@media(max-width:900px){.md-customer-code-pill{left:116px;min-height:34px;padding:0 9px;font-size:9px}}
+@media(max-width:380px){.md-customer-code-pill{left:108px;padding:0 7px;font-size:8px}}

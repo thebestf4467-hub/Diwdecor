@@ -312,39 +312,30 @@
 
   function showMDCustomerCode(code) {
     if (!code) return;
-    const bell = document.getElementById("md-notification-bell");
-    if (!bell) return;
+    const header = document.querySelector(".site-header");
+    if (!header) return;
     let pill = document.getElementById("md-customer-code-pill");
     if (!pill) {
       pill = document.createElement("button");
       pill.type = "button";
       pill.id = "md-customer-code-pill";
       pill.setAttribute("aria-label", "نسخ رمز خصم MD");
-      Object.assign(pill.style, {
-        position: "fixed", left: "80px", bottom: "31px", zIndex: "4499",
-        minHeight: "42px", padding: "0 13px", border: "1px solid #c8a66a",
-        borderRadius: "22px", background: "rgba(25,22,18,.96)", color: "#f0d6a4",
-        font: "600 11px Manrope, sans-serif", letterSpacing: ".4px",
-        boxShadow: "0 7px 24px #0008", cursor: "pointer"
-      });
+      pill.className = "md-customer-code-pill";
       pill.addEventListener("click", async () => {
         const value = pill.dataset.code || "";
         try {
           await navigator.clipboard.writeText(value);
           const previous = pill.textContent;
-          pill.textContent = "تم نسخ الرمز ✓";
+          pill.textContent = "تم النسخ ✓";
           setTimeout(() => { pill.textContent = previous; }, 1600);
-        } catch (_) {
-          window.prompt("انسخ رمز الخصم:", value);
-        }
+        } catch (_) { window.prompt("انسخ رمز الخصم:", value); }
       });
-      document.body.appendChild(pill);
+      header.appendChild(pill);
     }
     pill.dataset.code = code;
     pill.textContent = code + "  ⧉";
     pill.hidden = false;
   }
-
   function saveMDCustomerCode(result) {
     const code = result && result.discountCode;
     if (typeof code !== "string" || !/^MD-[A-Z0-9]{8}$/.test(code)) {
@@ -437,11 +428,7 @@
     }
     // The welcome overlay has been dismissed (or was already completed).
     bell.hidden = false;
-    if (isMDInstalledApp() && "Notification" in window &&
-        Notification.permission === "granted" &&
-        localStorage.getItem("md_push_activated_v1") === "1") {
-      moveMDBellToHeader(false);
-    }
+    // Keep the notification bell floating at the bottom after activation.
   }
 
   async function restoreMDNotificationSubscription() {
@@ -450,12 +437,15 @@
         localStorage.getItem("md_push_activated_v1") === "1") return;
     try {
       const token = await getMDPushToken();
-      await postMDGateway({
+      const result = await postMDGateway({
         action: "registerCustomer",
         token,
         platform: /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "ios" : "web"
       });
-      moveMDBellToHeader(false);
+      saveMDCustomerCode(result);
+      localStorage.setItem("md_push_activated_v1", "1");
+      const bell = document.getElementById("md-notification-bell");
+      if (bell) bell.classList.add("has-activated");
     } catch (error) {
       console.warn("[MD] Could not restore notification subscription:", error);
     }
@@ -510,12 +500,15 @@
     }
     try {
       const token = await getMDPushToken();
-      await postMDGateway({
+      const result = await postMDGateway({
         action: "registerCustomer",
         token,
         platform: /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "ios" : "web"
       });
-      await moveMDBellToHeader(true);
+      saveMDCustomerCode(result);
+      localStorage.setItem("md_push_activated_v1", "1");
+      const bell = document.getElementById("md-notification-bell");
+      if (bell) bell.classList.add("has-activated");
     } catch (error) {
       alert(error.message || "تعذر تفعيل الإشعارات. حاول مرة أخرى.");
       updateMDBellVisibility();
