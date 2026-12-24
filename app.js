@@ -352,7 +352,7 @@
       action: "registerAdmin",
       password: ADMIN_PASSWORD,
       token,
-      platform: /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "ios" : "web"
+      platform: getMDPlatform()
     });
     alert("تم إرسال طلب تسجيل هذا الهاتف كجهاز الإدارة. سنختبر وصول الإشعار بعد ذلك.");
   }
@@ -431,8 +431,21 @@
     // Keep the notification bell floating at the bottom after activation.
   }
 
+  function isMDIOSDevice() {
+    return /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  }
+
+  function getMDPlatform() {
+    if (isMDIOSDevice()) return "ios";
+    if (/Android/i.test(navigator.userAgent)) return "android";
+    return "web";
+  }
+
   async function restoreMDNotificationSubscription() {
-    if (!isMDInstalledApp() || !("Notification" in window) ||
+    // Android Chrome supports Web Push directly in the browser; installation is not required.
+    // iOS Web Push requires the site to be installed as a Home Screen web app.
+    if ((isMDIOSDevice() && !isMDInstalledApp()) ||
+        !("Notification" in window) ||
         Notification.permission !== "granted" ||
         localStorage.getItem("md_push_activated_v1") === "1") return;
     try {
@@ -440,7 +453,7 @@
       const result = await postMDGateway({
         action: "registerCustomer",
         token,
-        platform: /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "ios" : "web"
+        platform: getMDPlatform()
       });
       saveMDCustomerCode(result);
       localStorage.setItem("md_push_activated_v1", "1");
@@ -480,8 +493,8 @@
   }
 
   async function subscribeMDCustomer() {
-    // In a normal browser the bell is educational only; push setup happens from the installed app.
-    if (!isMDInstalledApp()) {
+    // Android and desktop browsers can subscribe directly. Only iOS requires an installed PWA.
+    if (isMDIOSDevice() && !isMDInstalledApp()) {
       showMDInstallGuide();
       return;
     }
@@ -525,7 +538,7 @@
     bell.title = "تفعيل الإشعارات";
     bell.innerHTML = '<span class="md-bell-icon" aria-hidden="true">🔔</span><span class="md-bell-count" hidden></span>';
     bell.addEventListener("click", () => {
-      if (!isMDInstalledApp()) {
+      if (isMDIOSDevice() && !isMDInstalledApp()) {
         showMDInstallGuide();
         return;
       }
