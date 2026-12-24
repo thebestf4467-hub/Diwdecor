@@ -281,9 +281,14 @@
   }
 
   async function getMDPushToken() {
-    if (!(await initMDMessaging())) throw new Error("هذا المتصفح لا يدعم إشعارات الويب.");
+    if (!("Notification" in window)) {
+      throw new Error("هذا المتصفح لا يدعم إشعارات الويب. جرّب Google Chrome المحدث.");
+    }
+    // Ask immediately from the bell click, before any asynchronous setup can consume
+    // Android Chrome's transient user activation.
     const permission = await Notification.requestPermission();
     if (permission !== "granted") throw new Error("لم يتم السماح بالإشعارات.");
+    if (!(await initMDMessaging())) throw new Error("تعذر تهيئة خدمة الإشعارات. حدّث الصفحة وحاول مجدداً.");
     const token = await mdMessaging.getToken({
       vapidKey: VAPID_KEY,
       serviceWorkerRegistration: mdSwRegistration
@@ -516,7 +521,7 @@
       const result = await postMDGateway({
         action: "registerCustomer",
         token,
-        platform: /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "ios" : "web"
+        platform: getMDPlatform()
       });
       saveMDCustomerCode(result);
       localStorage.setItem("md_push_activated_v1", "1");
