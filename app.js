@@ -364,27 +364,24 @@
   function updateMDBellVisibility() {
     const bell = document.getElementById("md-notification-bell");
     if (!bell) return;
-    // Keep the bell out of the welcome intro; reveal it only after the intro finishes.
+    // Keep the bell completely hidden for the entire welcome experience.
     const intro = document.getElementById("mdWelcomeIntro");
-    if (intro && !intro.dataset.finished) {
+    if (intro && intro.isConnected) {
       bell.hidden = true;
       if (!intro.dataset.bellRevealBound) {
         intro.dataset.bellRevealBound = "1";
-        intro.addEventListener("animationend", event => {
-          if (event.target !== intro) return;
-          intro.dataset.finished = "1";
+        const observer = new MutationObserver(() => {
+          const activeIntro = document.getElementById("mdWelcomeIntro");
+          if (activeIntro) return;
+          observer.disconnect();
           const currentBell = document.getElementById("md-notification-bell");
           if (currentBell) currentBell.hidden = false;
-        }, { once: true });
-        window.setTimeout(() => {
-          intro.dataset.finished = "1";
-          const currentBell = document.getElementById("md-notification-bell");
-          if (currentBell) currentBell.hidden = false;
-        }, 4600);
+        });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
       }
       return;
     }
-    // The bell remains available in ordinary browsers as an installation guide.
+    // The welcome overlay has been dismissed (or was already completed).
     bell.hidden = false;
     if (isMDInstalledApp() && "Notification" in window &&
         Notification.permission === "granted" &&
