@@ -375,3 +375,57 @@ body.md-ny-lock{overflow:hidden!important}
 @media(max-width:600px){
  .work-section{padding-top:80px!important}
 }
+
+
+/* MD welcome cinematic text choreography */
+.md-ny-step.is-active > *{
+ animation:mdNYElementEnter .9s cubic-bezier(.18,.72,.25,1) both;
+}
+.md-ny-step.is-active > *:nth-child(1){animation-delay:.08s}
+.md-ny-step.is-active > *:nth-child(2){animation-delay:.22s}
+.md-ny-step.is-active > *:nth-child(3){animation-delay:.36s}
+.md-ny-step.is-active > *:nth-child(4){animation-delay:.50s}
+.md-ny-step.is-active > *:nth-child(5){animation-delay:.64s}
+.md-ny-step.is-active > *:nth-child(6){animation-delay:.78s}
+.md-ny-step.is-active > .md-ny-action{
+ animation:mdNYElementEnter .9s cubic-bezier(.18,.72,.25,1) .72s both,mdNYButtonGlow 3.8s ease-in-out 1.7s infinite;
+}
+.md-ny-monogram,.md-ny-final-mark{animation:mdNYMarkReveal 1.25s cubic-bezier(.18,.72,.25,1) .2s both}
+.md-ny-monogram i{animation:mdNYGoldSpark 2.4s ease-in-out .8s infinite}
+.md-ny-action{position:relative;overflow:hidden;isolation:isolate}
+.md-ny-action:after{
+ content:"";position:absolute;inset:-40% auto -40% -45%;width:32%;
+ background:linear-gradient(90deg,transparent,#fff8,transparent);
+ transform:skewX(-18deg);animation:mdNYButtonSweep 5.5s ease-in-out 2s infinite;
+ pointer-events:none;
+}
+.md-ny-action span{transition:transform .35s ease}
+.md-ny-action:active span{transform:translateX(-5px)}
+@keyframes mdNYElementEnter{
+ from{opacity:0;transform:translate3d(0,26px,0);filter:blur(5px)}
+ to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+@keyframes mdNYMarkReveal{
+ 0%{opacity:0;transform:translateY(24px) scale(.9);filter:blur(8px)}
+ 70%{opacity:1;transform:translateY(-3px) scale(1.025);filter:blur(0)}
+ 100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes mdNYGoldSpark{
+ 0%,100%{box-shadow:0 0 12px #e6c27b66}
+ 50%{box-shadow:0 0 26px #f5d995,0 0 42px #d6a54f88}
+}
+@keyframes mdNYButtonGlow{
+ 0%,100%{box-shadow:0 10px 30px #0005,0 0 0 #e6c27b00}
+ 50%{box-shadow:0 12px 36px #0007,0 0 24px #e6c27b44}
+}
+@keyframes mdNYButtonSweep{
+ 0%,65%{left:-45%;opacity:0}
+ 72%{opacity:1}
+ 92%,100%{left:130%;opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .md-ny-step.is-active > *, .md-ny-step.is-active > .md-ny-action,
+ .md-ny-monogram,.md-ny-final-mark,.md-ny-monogram i,.md-ny-action:after{
+  animation:none!important;filter:none!important
+ }
+}
