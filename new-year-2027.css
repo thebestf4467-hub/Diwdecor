@@ -476,3 +476,24 @@ body.md-ny-lock{overflow:hidden!important}
   right:-5px!important;
  }
 }
+
+
+/* MD mobile reindeer overlap into next section */
+@media(max-width:600px){
+ .philosophy{
+  overflow:visible!important;
+  position:relative;
+  z-index:2;
+ }
+ .philosophy-scene{
+  overflow:visible!important;
+ }
+ .philosophy-reindeer-front{
+  bottom:-78px!important;
+ }
+ .work-section{
+  position:relative;
+  z-index:1;
+  padding-top:105px!important;
+ }
+}
