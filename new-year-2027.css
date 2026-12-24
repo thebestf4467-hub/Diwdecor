@@ -71,3 +71,70 @@
 @media(max-width:900px){.md-holiday-image{left:0;top:50%;width:min(58vw,390px);height:62vh;transform:translateY(-48%);opacity:.96}.hero-content{position:relative;z-index:5}}
 @media(max-width:600px){.md-holiday-image{left:-28px;top:47%;width:min(76vw,330px);height:55vh;opacity:.88}.hero-content{padding-bottom:120px}}
 @media(prefers-reduced-motion:reduce){.md-holiday-image{animation:none!important}}
+
+
+/* Portrait 2027 artwork: use as the actual hero background, never as a floating card */
+.md-holiday-image{display:none!important}
+.hero{position:relative;min-height:760px;min-height:100svh;min-height:100dvh;overflow:hidden}
+.hero-image{
+  background-image:url("/assets/new-year-2027.webp?v=20261224-portrait-1")!important;
+  background-position:center center!important;
+  background-size:cover!important;
+  transform:scale(1.015)!important;
+  animation:mdPortraitHero 22s ease-out forwards!important;
+}
+.hero-shade{
+  background:
+    linear-gradient(180deg,rgba(10,9,7,.35) 0%,rgba(10,9,7,.08) 28%,rgba(10,9,7,.08) 48%,rgba(10,9,7,.76) 75%,rgba(10,9,7,.94) 100%),
+    linear-gradient(90deg,rgba(10,9,7,.22),rgba(10,9,7,.08) 50%,rgba(10,9,7,.22))!important;
+}
+@keyframes mdPortraitHero{to{transform:scale(1.065)}}
+.md-snowfall{z-index:3;opacity:.24}
+.hero-meta{z-index:5}
+.hero-content{z-index:6}
+.hero-footer{z-index:6}
+@media(max-width:900px){
+  .hero{height:100svh;height:100dvh;min-height:760px;min-height:100svh;min-height:100dvh;align-items:stretch}
+  .hero-image{background-position:center 42%!important;background-size:cover!important}
+  .hero-shade{
+    background:
+      linear-gradient(180deg,rgba(10,9,7,.42) 0%,rgba(10,9,7,.12) 30%,rgba(10,9,7,.08) 48%,rgba(10,9,7,.72) 70%,rgba(10,9,7,.96) 100%)!important;
+  }
+  .hero-meta{top:clamp(112px,15vh,150px);right:24px;left:24px;justify-content:flex-start;font-size:8px;letter-spacing:2px}
+  .hero-content{
+    box-sizing:border-box;
+    align-self:stretch;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    width:100%;
+    max-width:680px;
+    margin:0 auto;
+    padding:0 26px clamp(118px,16vh,150px);
+    padding-top:38vh;
+  }
+  .hero .eyebrow{font-size:9px;letter-spacing:2px;margin-bottom:14px}
+  .hero h1{font-size:clamp(43px,8.2vw,68px);line-height:1.32}
+  .hero-description{font-size:clamp(13px,3.2vw,16px);line-height:1.9;margin:12px 0 18px;max-width:520px}
+  .hero-actions{gap:18px;flex-wrap:wrap}
+  .gold-button{min-width:0;padding:14px 17px;gap:22px;font-size:13px}
+  .text-link{font-size:12px}
+  .hero-footer{bottom:24px;left:24px;right:24px}
+}
+@media(max-width:600px){
+  .hero-image{background-position:center 43%!important}
+  .hero-content{padding-left:22px;padding-right:22px;padding-bottom:112px;padding-top:39vh}
+  .hero-meta{top:108px}
+  .hero h1{font-size:clamp(40px,10.4vw,54px);line-height:1.35}
+  .hero-description{max-width:100%;font-size:13px;line-height:1.85}
+  .hero-actions{gap:14px}
+  .gold-button{padding:13px 14px;gap:15px}
+  .hero-footer{bottom:18px;font-size:9px}
+  .hero-index{display:none}
+}
+@media(max-height:740px) and (max-width:600px){
+  .hero-content{padding-top:34vh;padding-bottom:105px}
+  .hero h1{font-size:39px}
+  .hero-description{margin:8px 0 12px}
+}
+@media(prefers-reduced-motion:reduce){.hero-image{animation:none!important;transform:none!important}}
