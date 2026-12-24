@@ -617,3 +617,10 @@ body{
     z-index:20!important;
   }
 }
+
+
+/* MD Studio visitor counter */
+.md-site-footer .md-visitor-counter{display:inline-flex;align-items:center;justify-content:center;gap:9px;color:#bca77f;font-size:11px;letter-spacing:.3px;white-space:nowrap}
+.md-site-footer .md-visitor-counter b{font:600 13px Manrope,sans-serif;color:#e6d2ac;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.md-site-footer .md-visitor-icon{font-size:13px;color:#b9975d}
+@media(max-width:700px){.md-site-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:13px}.md-site-footer .md-visitor-counter{width:100%;order:3;justify-content:center;padding:12px 0;border-top:1px solid #b9975d44;border-bottom:1px solid #b9975d44}.md-site-footer>a{order:4}}
