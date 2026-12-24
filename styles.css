@@ -608,3 +608,12 @@ body{
     box-shadow:0 0 8px rgba(215,183,126,.45);
   }
 }
+
+
+/* Keep the hero meta line clear of the fixed mobile header */
+@media(max-width:900px){
+  .hero-meta{
+    top:180px!important;
+    z-index:20!important;
+  }
+}
