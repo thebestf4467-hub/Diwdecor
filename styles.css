@@ -562,3 +562,26 @@ body{
 .md-customer-code-pill[hidden]{display:none!important}
 @media(max-width:900px){.md-customer-code-pill{left:116px;min-height:34px;padding:0 9px;font-size:9px}}
 @media(max-width:380px){.md-customer-code-pill{left:108px;padding:0 7px;font-size:8px}}
+
+
+/* MD customer code pill — slightly larger and restored in the header */
+.md-customer-code-pill{
+  min-height:42px;
+  padding:0 14px;
+  font-size:11px;
+  letter-spacing:.45px;
+}
+@media(max-width:900px){
+  .md-customer-code-pill{
+    min-height:39px;
+    padding:0 11px;
+    font-size:10px;
+  }
+}
+@media(max-width:380px){
+  .md-customer-code-pill{
+    min-height:37px;
+    padding:0 9px;
+    font-size:9px;
+  }
+}

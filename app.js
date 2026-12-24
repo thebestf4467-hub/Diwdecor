@@ -535,6 +535,11 @@
       else subscribeMDCustomer();
     });
     document.body.appendChild(bell);
+    // Restore the customer's own discount code from this device after every page load.
+    const savedCustomerCode = localStorage.getItem("md_customer_discount_code_v1");
+    if (savedCustomerCode && /^MD-[A-Z0-9]{8}$/.test(savedCustomerCode)) {
+      showMDCustomerCode(savedCustomerCode);
+    }
     updateMDBellVisibility();
     refreshMDBellCount();
     restoreMDNotificationSubscription();
