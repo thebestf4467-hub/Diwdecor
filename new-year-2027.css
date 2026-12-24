@@ -497,3 +497,9 @@ body.md-ny-lock{overflow:hidden!important}
   padding-top:105px!important;
  }
 }
+
+
+/* MD mobile reindeer: lift the foreground deer slightly without changing its scale */
+@media(max-width:600px){
+ .philosophy-reindeer-front{bottom:-48px!important}
+}
