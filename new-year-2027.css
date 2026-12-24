@@ -429,3 +429,32 @@ body.md-ny-lock{overflow:hidden!important}
   animation:none!important;filter:none!important
  }
 }
+
+
+/* MD final mobile philosophy composition: eliminate empty lower panel */
+@media(max-width:600px){
+ .philosophy{
+  min-height:900px!important;
+  padding-bottom:38px!important;
+ }
+ .philosophy-scene{
+  inset:0!important;
+  overflow:hidden!important;
+ }
+ .philosophy-scene-bg{
+  object-fit:cover!important;
+  object-position:center 46%!important;
+  height:100%!important;
+ }
+ .philosophy-grid{
+  padding-top:42px!important;
+  padding-bottom:220px!important;
+  gap:20px!important;
+ }
+ .philosophy-reindeer-front{
+  bottom:92px!important;
+ }
+ .work-section{
+  padding-top:80px!important;
+ }
+}
