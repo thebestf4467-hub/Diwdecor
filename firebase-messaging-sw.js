@@ -43,11 +43,49 @@ function saveMDNotificationInWorker(payload) {
 }
 
 messaging.onBackgroundMessage((payload) => {
-  // Keep Firebase's normal system notification behavior and archive a local inbox copy.
+  // Explicitly display the system notification. This is required for data-only FCM
+  // messages and ensures the notification is visible after the page is closed.
   console.log("[MD Decor] Background message received:", payload);
-  return saveMDNotificationInWorker(payload).catch(error => {
-    console.warn("[MD Decor] Notification archive failed:", error);
-  });
+  const data = payload && payload.data || {};
+  const notice = payload && payload.notification || {};
+  const title = String(notice.title || data.title || data.notificationTitle || "MD Studio");
+  const body = String(notice.body || data.body || data.notificationBody || "لديك تحديث جديد من MD Decor");
+  const targetUrl = data.url || data.link || "/";
+  const notificationOptions = {
+    body,
+    icon: "/app-icon.png",
+    badge: "/app-icon.png",
+    tag: String(data.tag || data.messageId || "md-decor-update"),
+    renotify: true,
+    data: { url: targetUrl },
+    vibrate: [200, 100, 200]
+  };
+
+  return Promise.all([
+    self.registration.showNotification(title, notificationOptions),
+    saveMDNotificationInWorker(payload).catch(error => {
+      console.warn("[MD Decor] Notification archive failed:", error);
+    })
+  ]);
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(
+    event.notification.data && event.notification.data.url || "/",
+    self.location.origin
+  ).href;
+
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.location.origin) && "focus" in client) {
+        await client.navigate(target);
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target);
+  })());
 });
 
 
