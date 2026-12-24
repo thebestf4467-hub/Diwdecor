@@ -181,7 +181,7 @@
  .philosophy{min-height:1040px;padding-bottom:70px}
  .philosophy-scene-bg{object-position:48% center}
  .philosophy-grid{padding-bottom:350px}
- .philosophy-reindeer-front{width:min(82vw,500px);right:-28px;bottom:-128px}
+ .philosophy-reindeer-front{width:min(82vw,500px);right:-28px;bottom:42px}
  .philosophy-bottom{position:relative;z-index:6}
 }
 @media(max-width:600px){
@@ -191,7 +191,7 @@
  .philosophy h2{font-size:clamp(48px,11vw,62px)}
  .philosophy-copy{max-width:88%;margin-left:auto}
  .philosophy-copy p{font-size:14px;line-height:2}
- .philosophy-reindeer-front{width:min(88vw,390px);right:-36px;bottom:-112px}
+ .philosophy-reindeer-front{width:min(88vw,390px);right:-36px;bottom:68px}
  .philosophy-bottom{font-size:7px;gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.philosophy-reindeer-front{animation:none}}
