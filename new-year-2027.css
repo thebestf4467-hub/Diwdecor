@@ -200,7 +200,7 @@
 /* MD Philosophy spacing refinement 2: lift copy and reduce foreground deer */
 @media(max-width:600px){
  .philosophy-grid{transform:translateY(-76px);padding-bottom:330px}
- .philosophy-reindeer-front{width:min(76vw,340px);right:-22px;bottom:54px}
+ .philosophy-reindeer-front{width:min(88vw,390px);right:-36px;bottom:68px}
 }
 @media(min-width:601px) and (max-width:900px){
  .philosophy-grid{transform:translateY(-54px)}
@@ -209,4 +209,15 @@
 @media(min-width:901px){
  .philosophy-grid{transform:translateY(-38px)}
  .philosophy-reindeer-front{width:clamp(280px,40vw,560px)}
+}
+
+/* MD Philosophy background zoom-out and restore original foreground scale */
+@media(max-width:600px){
+ .philosophy-scene{overflow:hidden}
+ .philosophy-scene::before{
+  content:"";position:absolute;inset:-18px;
+  background:url("/assets/philosophy-sleigh.webp?v=20261224-1") center 44%/cover no-repeat;
+  filter:blur(12px) brightness(.62);transform:scale(1.04)
+ }
+ .philosophy-scene-bg{object-fit:contain;object-position:center center}
 }
