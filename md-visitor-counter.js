@@ -1,59 +1,34 @@
 (() => {
   "use strict";
-  const DB = "https://diwd-a7709-default-rtdb.firebaseio.com";
-  const PATH = "/md_site_stats/total_visits.json";
   const output = document.getElementById("mdVisitorCount");
   if (!output) return;
 
+  const endpoint = "https://counterapi.com/api/iraqdecor.com/view/total-site-views";
+  const sessionKey = "md_external_visit_counted_v2";
+
   const show = value => {
     const count = Number(value);
-    if (Number.isFinite(count) && count >= 0) output.textContent = Math.floor(count).toLocaleString("en-US");
+    if (Number.isFinite(count) && count >= 0) {
+      output.textContent = Math.floor(count).toLocaleString("en-US");
+    }
   };
 
-  async function readCount() {
-    const response = await fetch(DB + PATH, {
-      method: "GET",
-      headers: { "X-Firebase-ETag": "true" },
-      cache: "no-store"
-    });
-    if (!response.ok) throw new Error("Counter read denied: " + response.status);
-    const etag = response.headers.get("ETag");
-    const value = await response.json();
-    return { etag, value: Number(value) || 0 };
-  }
-
-  async function incrementOnce() {
-    for (let attempt = 0; attempt < 5; attempt++) {
-      const current = await readCount();
-      const response = await fetch(DB + PATH, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "if-match": current.etag || "null"
-        },
-        body: JSON.stringify(current.value + 1)
-      });
-      if (response.status === 412) continue;
-      if (!response.ok) throw new Error("Counter update denied: " + response.status);
-      show(await response.json());
+  async function updateCounter() {
+    const alreadyCounted = sessionStorage.getItem(sessionKey) === "1";
+    const url = alreadyCounted ? endpoint + "?readOnly=true" : endpoint;
+    const response = await fetch(url, { method: "GET", cache: "no-store" });
+    if (!response.ok) throw new Error("External counter returned " + response.status);
+    const data = await response.json();
+    if (data && Number.isFinite(Number(data.value))) {
+      show(data.value);
+      if (!alreadyCounted) sessionStorage.setItem(sessionKey, "1");
       return;
     }
-    throw new Error("Counter update contention");
+    throw new Error("Unexpected external counter response");
   }
 
-  (async () => {
-    try {
-      const seen = sessionStorage.getItem("md_site_visit_counted_v1") === "1";
-      if (seen) {
-        const current = await readCount();
-        show(current.value);
-        return;
-      }
-      await incrementOnce();
-      sessionStorage.setItem("md_site_visit_counted_v1", "1");
-    } catch (error) {
-      console.warn("[MD] Visitor counter unavailable. Check Firebase RTDB rules for /md_site_stats:", error);
-      output.textContent = "—";
-    }
-  })();
+  updateCounter().catch(error => {
+    console.warn("[MD] External visitor counter unavailable:", error);
+    output.textContent = "—";
+  });
 })();
