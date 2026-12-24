@@ -276,35 +276,33 @@
 @media(prefers-reduced-motion:reduce){.philosophy-scene::after{animation:none!important}}
 
 
-/* MD Santa hat heading detail */
-.md-santa-letter{
- position:relative;display:inline-block;isolation:isolate;
+/* Screenshot corrections: zoom out the philosophy scene, preserve deer overflow, clear text collision */
+@media(max-width:600px){
+ .philosophy{overflow:visible!important;position:relative;z-index:2}
+ .philosophy-scene{overflow:visible!important;inset:0 0 -1px!important}
+ .philosophy-scene::before{
+  content:"";display:block!important;position:absolute;inset:-12px;z-index:0;
+  background:url("/assets/philosophy-sleigh.webp?v=20261224-1") center center/cover no-repeat;
+  filter:blur(13px) brightness(.52);transform:scale(1.04)
+ }
+ .philosophy-scene-bg{
+  object-fit:contain!important;object-position:center center!important;
+  z-index:1;width:100%;height:100%
+ }
+ .philosophy-scene-shade{z-index:2}
+ .philosophy-scene::after{z-index:3}
+ .philosophy-reindeer-front{
+  z-index:6!important;
+  width:min(78vw,350px)!important;
+  right:-24px!important;
+  bottom:-185px!important
+ }
+ .philosophy .section-kicker,.philosophy .philosophy-grid{z-index:8!important}
+ .philosophy-bottom{display:none!important}
+ .work-section{position:relative;z-index:1;padding-top:245px!important}
 }
-.md-santa-letter::before{
- content:"";position:absolute;z-index:3;
- width:.48em;height:.42em;left:.08em;top:-.23em;
- background:linear-gradient(145deg,#ef4545 0%,#bd171d 68%,#8d1018 100%);
- border-radius:78% 12% 8% 8%;
- clip-path:polygon(0 100%,18% 48%,43% 9%,70% 0,100% 100%);
- transform:rotate(-13deg);
- transform-origin:80% 100%;
- filter:drop-shadow(0 2px 2px rgba(0,0,0,.28));
- animation:mdSantaHatTilt 3.8s ease-in-out infinite;
- pointer-events:none;
-}
-.md-santa-letter::after{
- content:"";position:absolute;z-index:4;
- width:.49em;height:.105em;left:.06em;top:.105em;
- border-radius:999px;background:linear-gradient(180deg,#fff 0%,#e8e3da 100%);
- box-shadow:.34em -.31em 0 -.005em #fff,0 1px 2px rgba(0,0,0,.22);
- transform:rotate(-13deg);transform-origin:80% 50%;
- animation:mdSantaHatTilt 3.8s ease-in-out infinite;
- pointer-events:none;
-}
-@keyframes mdSantaHatTilt{
- 0%,100%{rotate:-3deg}
- 50%{rotate:3deg}
-}
-@media(prefers-reduced-motion:reduce){
- .md-santa-letter::before,.md-santa-letter::after{animation:none}
+@media(min-width:601px) and (max-width:900px){
+ .philosophy-scene{overflow:visible!important}
+ .philosophy-reindeer-front{bottom:-155px}
+ .work-section{padding-top:210px}
 }
