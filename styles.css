@@ -628,3 +628,6 @@ body{
 /* CounterAPI official embed — MD Studio */
 .md-site-footer .md-counterapi{display:inline-block!important;min-width:18px;color:#e6d2ac!important;font:600 13px Manrope,sans-serif!important;letter-spacing:1px;font-variant-numeric:tabular-nums;text-align:center}
 .md-site-footer .md-counterapi:empty:before{content:"—";color:#e6d2ac}
+
+/* Temporarily hide the visitor counter until its service is verified. */
+.md-site-footer .md-visitor-counter{display:none!important}
