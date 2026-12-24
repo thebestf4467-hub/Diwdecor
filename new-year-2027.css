@@ -34,3 +34,30 @@
 @media(max-width:900px){.md-holiday-stage{left:auto;right:5px;top:115px;transform:none;width:190px;height:270px;opacity:.93;scale:.82;transform-origin:top right}.hero-meta{z-index:5;top:110px}.hero-content{z-index:5}.md-tree-gift{height:28px;width:38px}.md-tree-gift:nth-child(2){height:38px;width:46px}.md-tree-gift:nth-child(3){height:24px;width:34px}.md-holiday-caption{font-size:7px;bottom:-17px}.md-snowfall{opacity:.25}}
 @media(max-width:600px){.md-newyear-bar{height:34px;gap:8px;font-size:8px;padding:0 8px}.md-newyear-bar .md-ny-year{font-size:10px;letter-spacing:1.4px}.site-header,.site-header.scrolled{top:34px}.page-progress{top:34px}.md-holiday-stage{top:118px;right:-8px;scale:.68;opacity:.8}.hero-content{padding-bottom:138px}.hero-meta{top:105px;font-size:7px}.md-newyear-bar:before{left:5px}.md-newyear-bar:after{right:5px}}
 @media(prefers-reduced-motion:reduce){.md-newyear-bar:before,.md-newyear-bar:after,.md-holiday-star,.md-tree-light,.md-snowfall,.md-holiday-stage{animation:none!important}}
+
+
+/* Seasonal art direction across every section — not just a holiday header */
+.philosophy{background:radial-gradient(ellipse at 8% 10%,#d4b77c55,transparent 34%),linear-gradient(135deg,#eee6d9,#ded3c1 70%,#f0e8dc)}
+.philosophy:before{content:"✧";position:absolute;left:5%;bottom:12%;font-size:clamp(90px,17vw,220px);line-height:1;color:#b28b4d18;pointer-events:none}
+.work-section{position:relative;background:radial-gradient(ellipse at 95% 8%,#8b6c3b1c,transparent 35%),#15130f}
+.work-section:before{content:"2027";position:absolute;top:8%;left:4%;font:800 clamp(90px,17vw,230px)/1 Manrope,sans-serif;letter-spacing:-.09em;color:#d6b16c08;pointer-events:none}
+.work-section .section-heading,.work-filters,.project-grid,.work-note{position:relative;z-index:1}
+.project-card{border:1px solid #c9a66a35;box-shadow:0 14px 38px #0004}
+.project-card:after{content:"";position:absolute;inset:10px;border:1px solid #f0d59a45;pointer-events:none;opacity:.65}
+.project-caption{z-index:1}
+.statement{background:#11100d}
+.statement:after{content:"✦   ✧   ✦";position:absolute;top:9%;left:8%;color:#e0bd7b8c;font-size:20px;letter-spacing:15px}
+.statement-overlay{background:linear-gradient(90deg,#10100df0,#10100d8c 58%,#10100d35),radial-gradient(ellipse at 75% 50%,#b28b4d24,transparent 55%)}
+.services{position:relative;overflow:hidden;background:radial-gradient(ellipse at 100% 0%,#c7a66a24,transparent 36%),linear-gradient(135deg,#eee6d9,#ded3c1)}
+.services:after{content:"❄";position:absolute;left:4%;bottom:3%;font-size:clamp(100px,18vw,240px);color:#94774712;pointer-events:none}
+.services .section-kicker,.services h2,.services .service-list{position:relative;z-index:1}
+.service-list a{transition:padding .3s,color .3s,background .3s;border-bottom-color:#b9a887}
+.service-list a:hover{background:#ffffff55;padding-right:18px}
+.service-list a>span{color:#a17b42}
+.contact{overflow:hidden;background:radial-gradient(ellipse at 8% 10%,#b38a4b25,transparent 34%),radial-gradient(ellipse at 95% 100%,#1e4a352b,transparent 42%),#14120f}
+.contact:before{content:"✦";position:absolute;left:8%;top:15%;font-size:clamp(80px,13vw,170px);color:#d7b8781b;animation:mdNYTwinkle 4s ease-in-out infinite}
+.contact .section-kicker,.contact h2,.contact p,.contact>.gold-button,.contact footer{position:relative;z-index:1}
+.contact>.gold-button{box-shadow:0 8px 30px #c9a66a30}
+.contact footer{border-top-color:#c8a66a55}
+.md-newyear-bar{box-shadow:0 5px 26px #0009,0 1px 0 #f1d59a22}
+@media(max-width:900px){.work-section:before{top:5%;left:0;font-size:120px}.statement:after{font-size:13px;letter-spacing:8px}.project-card:after{inset:7px}}
