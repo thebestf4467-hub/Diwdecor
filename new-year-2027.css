@@ -221,3 +221,60 @@
  }
  .philosophy-scene-bg{object-fit:contain;object-position:center center}
 }
+
+
+/* Philosophy: controlled snowfall and collision-free responsive typography */
+.philosophy{overflow:visible!important}
+.philosophy-scene{z-index:0!important;overflow:visible;isolation:isolate}
+.philosophy-scene-bg{z-index:0}
+.philosophy-scene-shade{z-index:1}
+.philosophy-scene::after{
+ content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background-image:
+  radial-gradient(2px 2px at 7% 12%,rgba(255,255,255,.9) 98%,transparent),
+  radial-gradient(1.5px 1.5px at 19% 38%,rgba(255,255,255,.8) 98%,transparent),
+  radial-gradient(2px 2px at 34% 8%,rgba(255,255,255,.75) 98%,transparent),
+  radial-gradient(1px 1px at 49% 29%,rgba(255,255,255,.85) 98%,transparent),
+  radial-gradient(2px 2px at 63% 17%,rgba(255,255,255,.8) 98%,transparent),
+  radial-gradient(1.5px 1.5px at 78% 43%,rgba(255,255,255,.8) 98%,transparent),
+  radial-gradient(2px 2px at 91% 11%,rgba(255,255,255,.75) 98%,transparent);
+ background-size:230px 260px;
+ opacity:.48;
+ animation:mdPhilosophySnow 16s linear infinite;
+}
+@keyframes mdPhilosophySnow{
+ from{background-position:0 -260px}
+ to{background-position:35px 520px}
+}
+.philosophy .section-kicker,
+.philosophy .philosophy-grid,
+.philosophy .philosophy-bottom{z-index:7}
+.philosophy .section-kicker{position:relative;margin-bottom:12px}
+.philosophy-grid{position:relative;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:clamp(28px,6vw,90px);row-gap:32px}
+.philosophy h2,.philosophy-copy{min-width:0}
+.philosophy-copy{width:100%;max-width:460px;margin-inline-start:auto}
+.philosophy-copy p{overflow-wrap:anywhere}
+.philosophy-bottom{position:relative;z-index:7;gap:18px;flex-wrap:wrap}
+.philosophy-reindeer-front{z-index:6}
+@media(max-width:900px){
+ .philosophy-grid{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:54px;padding-bottom:430px;transform:none!important}
+ .philosophy h2{max-width:100%;text-align:right}
+ .philosophy-copy{max-width:90%;margin-left:auto;margin-right:0;text-align:right}
+ .philosophy .section-kicker{flex-wrap:wrap;row-gap:8px}
+ .philosophy-bottom{position:relative;z-index:8}
+}
+@media(max-width:600px){
+ .philosophy{min-height:1180px;padding-left:22px;padding-right:22px;padding-bottom:95px}
+ .philosophy-scene{overflow:hidden!important;inset:0!important}
+ .philosophy-scene-bg{object-fit:cover!important;object-position:center 38%!important}
+ .philosophy-scene::before{display:none}
+ .philosophy-grid{display:flex;flex-direction:column;align-items:stretch;gap:24px;padding-top:42px;padding-bottom:440px;transform:none!important}
+ .philosophy h2{font-size:clamp(46px,10.5vw,60px);line-height:1.35;text-align:right;margin:0}
+ .philosophy-copy{max-width:100%;width:100%;margin:0;text-align:right}
+ .philosophy-copy .quote-mark{display:block;font-size:76px;line-height:.55;margin-bottom:10px}
+ .philosophy-copy p{font-size:14px;line-height:1.95;margin:0 0 14px}
+ .philosophy-copy small{display:block;font-size:8px;letter-spacing:1.4px;line-height:1.8}
+ .philosophy-reindeer-front{width:min(88vw,390px)!important;right:-36px!important;bottom:-76px!important}
+ .philosophy-bottom{font-size:7px;line-height:1.8;justify-content:space-between;gap:10px;padding-top:14px}
+}
+@media(prefers-reduced-motion:reduce){.philosophy-scene::after{animation:none!important}}
