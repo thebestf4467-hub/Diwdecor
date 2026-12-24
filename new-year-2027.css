@@ -204,11 +204,11 @@
 }
 @media(min-width:601px) and (max-width:900px){
  .philosophy-grid{transform:translateY(-54px)}
- .philosophy-reindeer-front{width:min(72vw,440px);bottom:40px;right:-12px}
+ .philosophy-reindeer-front{width:min(68vw,410px);bottom:40px;right:-12px}
 }
 @media(min-width:901px){
  .philosophy-grid{transform:translateY(-38px)}
- .philosophy-reindeer-front{width:clamp(280px,40vw,560px)}
+ .philosophy-reindeer-front{width:clamp(270px,37vw,520px)}
 }
 
 /* MD Philosophy background zoom-out and restore original foreground scale */
@@ -274,7 +274,7 @@
  .philosophy-copy .quote-mark{display:block;font-size:76px;line-height:.55;margin-bottom:10px}
  .philosophy-copy p{font-size:14px;line-height:1.95;margin:0 0 14px}
  .philosophy-copy small{display:block;font-size:8px;letter-spacing:1.4px;line-height:1.8}
- .philosophy-reindeer-front{width:min(88vw,390px)!important;right:-36px!important;bottom:-76px!important}
+ .philosophy-reindeer-front{width:min(82vw,360px)!important;right:-30px!important;bottom:-70px!important}
  .philosophy-bottom{font-size:7px;line-height:1.8;justify-content:space-between;gap:10px;padding-top:14px}
 }
 @media(prefers-reduced-motion:reduce){.philosophy-scene::after{animation:none!important}}
