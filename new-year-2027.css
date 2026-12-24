@@ -211,15 +211,11 @@
  .philosophy-reindeer-front{width:clamp(270px,37vw,520px)}
 }
 
-/* MD Philosophy background zoom-out and restore original foreground scale */
+/* Restore the original full-bleed philosophy background; foreground deer remains independently sized */
 @media(max-width:600px){
  .philosophy-scene{overflow:hidden}
- .philosophy-scene::before{
-  content:"";position:absolute;inset:-18px;
-  background:url("/assets/philosophy-sleigh.webp?v=20261224-1") center 44%/cover no-repeat;
-  filter:blur(12px) brightness(.62);transform:scale(1.04)
- }
- .philosophy-scene-bg{object-fit:contain;object-position:center center}
+ .philosophy-scene::before{display:none}
+ .philosophy-scene-bg{object-fit:cover;object-position:center 44%}
 }
 
 
@@ -266,7 +262,7 @@
 @media(max-width:600px){
  .philosophy{min-height:1180px;padding-left:22px;padding-right:22px;padding-bottom:95px}
  .philosophy-scene{overflow:hidden!important;inset:0!important}
- .philosophy-scene-bg{object-fit:cover!important;object-position:center 38%!important}
+ .philosophy-scene-bg{object-fit:cover!important;object-position:center 44%!important}
  .philosophy-scene::before{display:none}
  .philosophy-grid{display:flex;flex-direction:column;align-items:stretch;gap:24px;padding-top:42px;padding-bottom:440px;transform:none!important}
  .philosophy h2{font-size:clamp(46px,10.5vw,60px);line-height:1.35;text-align:right;margin:0}
