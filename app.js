@@ -26,7 +26,7 @@
   }
 
   // MD Decor Firebase Web Push
-  const PUSH_GATEWAY = "https://script.google.com/macros/s/AKfycbzNoLFw9mhQj1J9GRZlk5Y-WAzcuu6YQZNg5WKOMcQ0HZdcsq85G1Id4_CH8jBP1e2JJQ/exec";
+  const PUSH_GATEWAY = "https://md-customer-codes.thebestf4467.workers.dev/";
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyB_Rj089s8Pwh5hrZjzAcki-gN7VL8JhB0",
     authDomain: "diwd-a7709.firebaseapp.com",
@@ -293,12 +293,66 @@
   }
 
   async function postMDGateway(payload) {
-    await fetch(PUSH_GATEWAY, {
+    const response = await fetch(PUSH_GATEWAY, {
       method: "POST",
-      mode: "no-cors",
+      mode: "cors",
       headers: { "Content-Type": "text/plain;charset=UTF-8" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      cache: "no-store"
     });
+    const raw = await response.text();
+    let result;
+    try { result = JSON.parse(raw); }
+    catch (_) { throw new Error("استجابة بوابة MD غير مفهومة."); }
+    if (!response.ok || result.ok !== true) {
+      throw new Error(result.error || "تعذر إكمال طلب التسجيل.");
+    }
+    return result;
+  }
+
+  function showMDCustomerCode(code) {
+    if (!code) return;
+    const bell = document.getElementById("md-notification-bell");
+    if (!bell) return;
+    let pill = document.getElementById("md-customer-code-pill");
+    if (!pill) {
+      pill = document.createElement("button");
+      pill.type = "button";
+      pill.id = "md-customer-code-pill";
+      pill.setAttribute("aria-label", "نسخ رمز خصم MD");
+      Object.assign(pill.style, {
+        position: "fixed", left: "80px", bottom: "31px", zIndex: "4499",
+        minHeight: "42px", padding: "0 13px", border: "1px solid #c8a66a",
+        borderRadius: "22px", background: "rgba(25,22,18,.96)", color: "#f0d6a4",
+        font: "600 11px Manrope, sans-serif", letterSpacing: ".4px",
+        boxShadow: "0 7px 24px #0008", cursor: "pointer"
+      });
+      pill.addEventListener("click", async () => {
+        const value = pill.dataset.code || "";
+        try {
+          await navigator.clipboard.writeText(value);
+          const previous = pill.textContent;
+          pill.textContent = "تم نسخ الرمز ✓";
+          setTimeout(() => { pill.textContent = previous; }, 1600);
+        } catch (_) {
+          window.prompt("انسخ رمز الخصم:", value);
+        }
+      });
+      document.body.appendChild(pill);
+    }
+    pill.dataset.code = code;
+    pill.textContent = code + "  ⧉";
+    pill.hidden = false;
+  }
+
+  function saveMDCustomerCode(result) {
+    const code = result && result.discountCode;
+    if (typeof code !== "string" || !/^MD-[A-Z0-9]{8}$/.test(code)) {
+      throw new Error("لم يصل رمز خصم صالح من الخادم.");
+    }
+    localStorage.setItem("md_customer_discount_code_v1", code);
+    showMDCustomerCode(code);
+    return code;
   }
 
   async function registerMDAdminDevice() {
