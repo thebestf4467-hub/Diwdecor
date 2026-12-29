@@ -43,14 +43,9 @@ exports.sendPushNotification = functions.firestore
           url: url || "/"
         },
         webpush: {
-          notification: {
-            title: title || "MD Decor",
-            body: body || "لديك إشعار جديد",
-            icon: "/app-icon.png",
-            badge: "/app-icon.png",
-            vibrate: [200, 100, 200],
-            requireInteraction: false
-          },
+          // The service worker displays data-only messages itself.
+          // Do not also attach webpush.notification, which causes duplicate
+          // system notifications while the app is in the background.
           fcmOptions: {
             link: url || "/"
           }
