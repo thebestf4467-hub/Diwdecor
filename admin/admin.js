@@ -127,6 +127,17 @@
     }catch(error){showLogin(error.code==="auth/invalid-credential"?"البريد أو كلمة المرور غير صحيحين.":(error.message||"تعذر تسجيل الدخول."));}
     finally{button.disabled=false;button.textContent="دخول إلى لوحة الإدارة";}
   });
+  $("forgotPasswordButton").addEventListener("click",async()=>{
+    const email=$("email").value.trim();
+    if(!email){message("loginMessage","أدخل بريدك الإلكتروني أولاً.","error");return;}
+    const button=$("forgotPasswordButton");button.disabled=true;button.textContent="جاري إرسال الرابط…";
+    try{
+      await auth.sendPasswordResetEmail(email);
+      message("loginMessage","إذا كان البريد مسجلاً، سيصلك رابط إعادة تعيين كلمة المرور. افحص الوارد والرسائل غير المرغوب فيها.","success");
+    }catch(error){
+      message("loginMessage",error.code==="auth/invalid-email"?"صيغة البريد الإلكتروني غير صحيحة.":"تعذر إرسال الرابط حالياً. حاول مرة أخرى.","error");
+    }finally{button.disabled=false;button.textContent="نسيت كلمة المرور؟ أرسل رابط إعادة التعيين";}
+  });
   $("logoutButton").addEventListener("click",async()=>{await auth.signOut();showLogin();});
   $("resetButton").addEventListener("click",resetForm);
   $("refreshButton").addEventListener("click",()=>loadWorks().catch(e=>window.alert(e.message)));
