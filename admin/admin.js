@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const ADMIN_UID = "klFzUxAG7pPBmUXpAiZpP5av5Vm2";
+  const ADMIN_UID = "hY0dakUGV8gcmDkn0yB0qCYW9s93";
   const DB_URL = "https://diwd-a7709-default-rtdb.firebaseio.com";
   const CONFIG = {
     apiKey: "AIzaSyB_Rj089s8Pwh5hrZjzAcki-gN7VL8JhB0",
