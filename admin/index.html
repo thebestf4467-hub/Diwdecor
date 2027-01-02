@@ -8,9 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=3">
+  <link rel="stylesheet" href="admin.css?v=4">
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 </head>
 <body>
   <main class="shell">
@@ -34,9 +35,10 @@
 
     <section id="dashboardView" hidden>
       <div class="welcome">
-        <div><span class="eyebrow">MD STUDIO / CONTROL ROOM</span><h1>إدارة المشاريع</h1><p>إضافة الأعمال وتعديلها وترتيبها وحذفها.</p></div>
+        <div><span class="eyebrow">MD STUDIO / CONTROL ROOM</span><h1>إدارة المشاريع</h1><p>إدارة المشاريع وإشعارات العملاء من مكان واحد.</p></div>
         <button class="ghost" id="logoutButton" type="button">تسجيل الخروج</button>
       </div>
+      <section class="panel" style="margin-bottom:20px"><div class="panel-head"><h2>إدارة الإشعارات والعروض</h2><span id="pushStatus" class="message">بانتظار تفعيل الجهاز</span></div><p class="message">سيتم اعتماد هذا الجهاز لاستقبال إشعارات الإدارة بعد السماح بإشعارات المتصفح.</p><label>عنوان العرض<input id="promoTitle" maxlength="90" placeholder="عرض خاص من MD Studio"></label><label>نص العرض<textarea id="promoBody" maxlength="240" rows="3" placeholder="اكتب تفاصيل العرض للزبائن المشتركين"></textarea></label><button class="primary" id="sendPromoButton" type="button">إرسال العرض للمشتركين</button><p class="message" id="promoMessage" role="status"></p></section>
       <div class="stats"><strong id="worksCount">0</strong><span>مشروع محفوظ</span></div>
       <div class="workspace">
         <section class="panel editor">
@@ -61,6 +63,6 @@
     </section>
     <footer>MOHAMMAD AL-BAAJ · MD STUDIO</footer>
   </main>
-  <script src="admin.js?v=3"></script>
+  <script src="admin.js?v=4"></script>
 </body>
 </html>
