@@ -1,66 +1,55 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#171512">
-  <title>إدارة عراق ديكور | MD Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=3">
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9e1d5">
+<title>MD Studio — إدارة الأعمال</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css?v=4">
 </head>
 <body>
-  <main class="shell">
-    <header class="topbar">
-      <a class="brand" href="/">MD <span>STUDIO</span></a>
-      <span class="secure">لوحة إدارة محمية</span>
-    </header>
-
-    <section class="login-card" id="loginView">
-      <span class="eyebrow">MD STUDIO · CONTROL ROOM</span>
-      <h1>تسجيل دخول الإدارة</h1>
-      <p>سجّل الدخول بحساب المدير المعتمد للوصول إلى المشاريع.</p>
-      <form id="loginForm">
-        <label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" required value="thebestf4467@gmail.com"></label>
-        <label>كلمة المرور<input id="password" type="password" autocomplete="current-password" required></label>
-        <button class="primary" type="submit" id="loginButton">دخول إلى لوحة الإدارة</button>
-        <button class="forgot-button" type="button" id="forgotPasswordButton">نسيت كلمة المرور؟ اضغط هنا لإعادة تعيينها</button>
-        <p class="message" id="loginMessage" role="status"></p>
-      </form>
-    </section>
-
-    <section id="dashboardView" hidden>
-      <div class="welcome">
-        <div><span class="eyebrow">MD STUDIO / CONTROL ROOM</span><h1>إدارة المشاريع</h1><p>إضافة الأعمال وتعديلها وترتيبها وحذفها.</p></div>
-        <button class="ghost" id="logoutButton" type="button">تسجيل الخروج</button>
-      </div>
-      <div class="stats"><strong id="worksCount">0</strong><span>مشروع محفوظ</span></div>
-      <div class="workspace">
-        <section class="panel editor">
-          <div class="panel-head"><h2 id="formHeading">إضافة مشروع</h2><button class="text-button" id="resetButton" type="button">تفريغ</button></div>
-          <form id="workForm">
-            <input id="workId" type="hidden">
-            <label>عنوان المشروع<input id="title" maxlength="70" required placeholder="عنوان المشروع"></label>
-            <label>التصنيف<select id="category"><option value="interior">تصميم داخلي</option><option value="exterior">واجهات خارجية</option><option value="wood">MDF وأعمال خشبية</option></select></label>
-            <label>وصف مختصر<textarea id="description" maxlength="220" rows="3" placeholder="تفاصيل مختصرة عن المشروع"></textarea></label>
-            <label>صورة المشروع<input id="imageFile" type="file" accept="image/*"></label>
-            <label>أو رابط الصورة<input id="imageUrl" type="url" placeholder="https://..."></label>
-            <div class="preview" id="preview">معاينة الصورة</div>
-            <button class="primary" id="saveButton" type="submit">حفظ المشروع</button>
-            <p class="message" id="formMessage" role="status"></p>
-          </form>
-        </section>
-        <section class="panel projects">
-          <div class="panel-head"><h2>المشاريع الحالية</h2><button class="text-button" id="refreshButton" type="button">تحديث</button></div>
-          <div id="worksList" class="works-list"><p class="empty">جاري تحميل المشاريع…</p></div>
-        </section>
-      </div>
-    </section>
-    <footer>MOHAMMAD AL-BAAJ · MD STUDIO</footer>
-  </main>
-  <script src="admin.js?v=3"></script>
-</body>
-</html>
+<main class="admin-shell">
+<header class="admin-topbar"><a class="admin-brand" href="/">MOHAMMAD AL-BAAJ <small>MD STUDIO</small></a><span>CONTROL ROOM</span></header>
+<section class="admin-login" id="adminLogin">
+<span class="admin-kicker">MD STUDIO / CONTROL ROOM</span>
+<h1>تسجيل دخول الإدارة</h1>
+<p>أدخل كلمة مرور الإدارة الحالية للوصول إلى لوحة التحكم.</p>
+<form id="adminLoginForm">
+<label>كلمة مرور الإدارة<input id="adminPassword" type="password" autocomplete="current-password" required></label>
+<button class="admin-save" type="submit" id="adminLoginButton">دخول إلى لوحة الإدارة</button>
+<p id="adminLoginMessage" role="status"></p>
+</form>
+</section>
+<section class="admin-dashboard" id="adminDashboard" hidden>
+<div class="admin-panel-head"><div><span class="admin-kicker">MD STUDIO / CONTROL ROOM</span><h1>إدارة آخر الأعمال</h1></div><button class="admin-logout" id="adminLogout" type="button">تسجيل الخروج</button></div>
+<p class="admin-intro">أضف مشاريعك، عدّل بياناتها، أو احذف الأعمال التي لم تعد تريد عرضها.</p>
+<div class="md-push-admin">
+<h3>إشعارات MD Decor</h3>
+<button type="button" id="mdRegisterAdmin" class="admin-save">تسجيل هذا الهاتف كجهاز الإدارة</button>
+<label>عنوان العرض<input id="mdPromoTitle" maxlength="90" placeholder="عرض خاص من MD Decor"></label>
+<label>نص العرض<textarea id="mdPromoBody" maxlength="240" rows="3" placeholder="اكتب تفاصيل العرض للزبائن المشتركين"></textarea></label>
+<button type="button" id="mdSendPromo" class="admin-save">إرسال العرض للمشتركين</button>
+<small>إشعارات الزيارات تصل إلى جهاز الإدارة المسجل فقط، والعروض تصل إلى الزبائن الذين وافقوا على الاشتراك.</small>
+</div>
+<form id="workForm" class="admin-form">
+<input type="hidden" id="workId">
+<label>عنوان المشروع<input id="workTitle" required maxlength="70" placeholder="مثال: دفء التفاصيل"></label>
+<label>التصنيف<select id="workCategory"><option value="interior">تصميم داخلي</option><option value="exterior">واجهات خارجية</option><option value="wood">MDF وأعمال خشبية</option></select></label>
+<label>وصف مختصر<textarea id="workDescription" rows="2" maxlength="220" placeholder="تفاصيل مختصرة عن المشروع"></textarea></label>
+<label>صورة المشروع<input id="workImage" type="file" accept="image/*"></label>
+<label>أو رابط الصورة<input id="workImageUrl" type="url" placeholder="https://..."></label>
+<div class="admin-preview" id="adminPreview">معاينة الصورة</div>
+<div class="admin-actions"><button type="submit" class="admin-save" id="workSave">حفظ المشروع</button><button type="button" class="admin-reset" id="workReset">تفريغ الحقول</button></div>
+</form>
+<div class="admin-list-head"><h2>المشاريع الحالية</h2><span id="adminCount">0</span></div>
+<div id="adminWorksList" class="admin-works-list"></div>
+<p class="admin-footnote">حفظ المشاريع يتم عبر Firebase Realtime Database.</p>
+</section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+<script src="admin.js?v=4"></script>
+</body></html>
