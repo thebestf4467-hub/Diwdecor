@@ -1,149 +1,29 @@
 (() => {
-  "use strict";
-  const ADMIN_UID = "hY0dakUGV8gcmDkn0yB0qCYW9s93";
-  const DB_URL = "https://diwd-a7709-default-rtdb.firebaseio.com";
-  const CONFIG = {
-    apiKey: "AIzaSyB_Rj089s8Pwh5hrZjzAcki-gN7VL8JhB0",
-    authDomain: "diwd-a7709.firebaseapp.com",
-    databaseURL: DB_URL,
-    projectId: "diwd-a7709",
-    storageBucket: "diwd-a7709.firebasestorage.app",
-    messagingSenderId: "190314181686",
-    appId: "1:190314181686:web:97b7f8674522bdbb4d5497"
-  };
-  if (!firebase.apps.length) firebase.initializeApp(CONFIG);
-  const auth = firebase.auth();
-  const $ = id => document.getElementById(id);
-  const loginView = $("loginView"), dashboardView = $("dashboardView");
-  let works = [], selectedImage = "";
-
-  function message(id, text, type="") {
-    const el = $(id); el.textContent = text; el.className = "message " + type;
-  }
-  function showLogin(text="") {
-    loginView.hidden = false; dashboardView.hidden = true;
-    message("loginMessage", text, text ? "error" : "");
-  }
-  function showDashboard() { loginView.hidden = true; dashboardView.hidden = false; }
-
-  async function requireAdmin(user) {
-    if (!user || user.uid !== ADMIN_UID) {
-      await auth.signOut();
-      throw new Error("هذا الحساب غير مخوّل لإدارة الموقع.");
-    }
-    return user;
-  }
-  async function request(path, method="GET", body) {
-    const user = await requireAdmin(auth.currentUser);
-    const token = await user.getIdToken();
-    const response = await fetch(DB_URL + path + ".json?auth=" + encodeURIComponent(token), {
-      method,
-      headers: body === undefined ? {} : {"Content-Type":"application/json"},
-      body: body === undefined ? undefined : JSON.stringify(body),
-      cache:"no-store"
-    });
-    if (!response.ok) throw new Error("Firebase رفض العملية (" + response.status + "). تأكد من نشر قواعد صلاحيات المدير.");
-    return response.status === 204 ? null : response.json();
-  }
-  const categoryLabel = value => ({interior:"تصميم داخلي",exterior:"واجهات خارجية",wood:"MDF وأعمال خشبية"})[value] || "MD STUDIO";
-  const imageSource = value => value || "";
-  function render() {
-    $("worksCount").textContent = String(works.length);
-    const list = $("worksList"); list.replaceChildren();
-    if (!works.length) { list.innerHTML = '<p class="empty">لا توجد مشاريع محفوظة.</p>'; return; }
-    works.forEach(item => {
-      const row = document.createElement("article"); row.className = "work-row";
-      const img = document.createElement("img"); img.src = imageSource(item.image); img.alt = "";
-      const info = document.createElement("div"); info.className = "work-info";
-      const title = document.createElement("strong"); title.textContent = item.title || "مشروع بلا عنوان";
-      const cat = document.createElement("small"); cat.textContent = categoryLabel(item.category);
-      info.append(title,cat);
-      const actions = document.createElement("div"); actions.className = "row-actions";
-      const edit = document.createElement("button"); edit.type="button"; edit.textContent="تعديل";
-      edit.addEventListener("click", () => editWork(item));
-      const del = document.createElement("button"); del.type="button"; del.className="delete"; del.textContent="حذف";
-      del.addEventListener("click", async () => {
-        if (!window.confirm("تأكيد حذف المشروع: " + (item.title || "") + "؟")) return;
-        try { await request("/md_latest_works/" + encodeURIComponent(item.id), "DELETE"); await loadWorks(); }
-        catch(error) { window.alert(error.message); }
-      });
-      actions.append(edit,del); row.append(img,info,actions); list.append(row);
-    });
-  }
-  async function loadWorks() {
-    $("worksList").innerHTML = '<p class="empty">جاري تحميل المشاريع…</p>';
-    const data = await request("/md_latest_works");
-    works = data ? Object.entries(data).map(([id,value]) => ({...value,id})).sort((a,b)=>(a.sortOrder??999)-(b.sortOrder??999)) : [];
-    render();
-  }
-  function resetForm() {
-    $("workForm").reset(); $("workId").value=""; selectedImage="";
-    $("preview").textContent="معاينة الصورة"; $("formHeading").textContent="إضافة مشروع";
-    $("saveButton").textContent="حفظ المشروع"; message("formMessage","");
-  }
-  function editWork(item) {
-    $("workId").value=item.id; $("title").value=item.title||"";
-    $("category").value=item.category||"interior"; $("description").value=item.description||"";
-    $("imageUrl").value=/^https?:/i.test(item.image||"")?item.image:"";
-    selectedImage=/^data:/i.test(item.image||"")?item.image:"";
-    $("preview").replaceChildren();
-    if(item.image){const img=document.createElement("img");img.src=item.image;$("preview").append(img);} else $("preview").textContent="لا توجد صورة";
-    $("formHeading").textContent="تعديل المشروع"; $("saveButton").textContent="حفظ التعديلات";
-    window.scrollTo({top:0,behavior:"smooth"});
-  }
-  $("imageFile").addEventListener("change", event => {
-    const file=event.target.files && event.target.files[0]; if(!file)return;
-    if(file.size>8*1024*1024){message("formMessage","حجم الصورة كبير. اختر صورة أقل من 8MB.","error");event.target.value="";return;}
-    const reader=new FileReader();
-    reader.onload=()=>{const img=new Image();img.onload=()=>{
-      const scale=Math.min(1,1400/img.width),canvas=document.createElement("canvas");
-      canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
-      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-      selectedImage=canvas.toDataURL("image/jpeg",.78);
-      $("preview").innerHTML="";const preview=document.createElement("img");preview.src=selectedImage;$("preview").append(preview);
-    };img.src=reader.result;};
-    reader.onerror=()=>message("formMessage","تعذرت قراءة الصورة.","error");reader.readAsDataURL(file);
-  });
-  $("imageUrl").addEventListener("input",()=>{if(selectedImage)return;const url=$("imageUrl").value.trim();$("preview").textContent=url?"سيتم استخدام رابط الصورة عند الحفظ":"معاينة الصورة";});
-  $("workForm").addEventListener("submit",async event=>{
-    event.preventDefault();const title=$("title").value.trim();
-    const old=works.find(x=>x.id===$("workId").value);
-    const image=selectedImage||$("imageUrl").value.trim()||old?.image;
-    if(!title||!image){message("formMessage","أدخل عنوان المشروع واختر صورة أو رابطاً.","error");return;}
-    const now=Date.now(),record={title,category:$("category").value,description:$("description").value.trim(),image,sortOrder:old?.sortOrder??now,createdAt:old?.createdAt??now,updatedAt:now};
-    const id=$("workId").value;const button=$("saveButton");button.disabled=true;button.textContent="جاري الحفظ…";
-    try{
-      if(id) await request("/md_latest_works/"+encodeURIComponent(id),"PUT",record);
-      else await request("/md_latest_works","POST",record);
-      await loadWorks();resetForm();message("formMessage","تم حفظ المشروع بنجاح.","success");
-    }catch(error){message("formMessage",error.message,"error");}
-    finally{button.disabled=false;if(!$("workId").value)button.textContent="حفظ المشروع";else button.textContent="حفظ التعديلات";}
-  });
-  $("loginForm").addEventListener("submit",async event=>{
-    event.preventDefault();const button=$("loginButton");button.disabled=true;button.textContent="جاري التحقق…";
-    try{
-      const credential=await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);
-      await requireAdmin(credential.user);showDashboard();await loadWorks();
-    }catch(error){showLogin(error.code==="auth/invalid-credential"?"البريد أو كلمة المرور غير صحيحين.":(error.message||"تعذر تسجيل الدخول."));}
-    finally{button.disabled=false;button.textContent="دخول إلى لوحة الإدارة";}
-  });
-  $("forgotPasswordButton").addEventListener("click",async()=>{
-    const email=$("email").value.trim();
-    if(!email){message("loginMessage","أدخل بريدك الإلكتروني أولاً.","error");return;}
-    const button=$("forgotPasswordButton");button.disabled=true;button.textContent="جاري إرسال الرابط…";
-    try{
-      await auth.sendPasswordResetEmail(email);
-      message("loginMessage","إذا كان البريد مسجلاً، سيصلك رابط إعادة تعيين كلمة المرور. افحص الوارد والرسائل غير المرغوب فيها.","success");
-    }catch(error){
-      message("loginMessage",error.code==="auth/invalid-email"?"صيغة البريد الإلكتروني غير صحيحة.":"تعذر إرسال الرابط حالياً. حاول مرة أخرى.","error");
-    }finally{button.disabled=false;button.textContent="نسيت كلمة المرور؟ أرسل رابط إعادة التعيين";}
-  });
-  $("logoutButton").addEventListener("click",async()=>{await auth.signOut();showLogin();});
-  $("resetButton").addEventListener("click",resetForm);
-  $("refreshButton").addEventListener("click",()=>loadWorks().catch(e=>window.alert(e.message)));
-  auth.onAuthStateChanged(async user=>{
-    if(!user){showLogin();return;}
-    try{await requireAdmin(user);showDashboard();await loadWorks();}
-    catch(error){showLogin(error.message);}
-  });
+"use strict";
+const DB_URL="https://diwd-a7709-default-rtdb.firebaseio.com", WORKS_PATH="/md_latest_works";
+const PUSH_GATEWAY="https://md-customer-codes.thebestf4467-hub.workers.dev/";
+const PUSH_URL="https://md-customer-codes.thebestf4467.workers.dev/";
+const VAPID_KEY="BL_cQd7DRtYCBhmcCC3PQ6lYF0vIVQPy-aCFuBbwuEgZ6LRXFTtRSYvmMfGzrzOGWb6rsTnqBHOs36lJ6Mv39kY";
+const $=id=>document.getElementById(id);
+let ADMIN_PASSWORD="",works=[],selectedImageData="";
+async function verifyMDAdminPassword(candidate){
+try{const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(candidate),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode("MD_STUDIO_ADMIN_2026"),iterations:120000,hash:"SHA-256"},key,256);const digest=Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,"0")).join("");return digest==="81b770492639ee995d5b718d0e3cf7185217dcdf8a36358c83a357cf050c3b7c";}catch(e){console.warn("[MD] Admin password verification unavailable:",e);return false;}}
+function categoryName(c){return ({interior:"INTERIOR",exterior:"EXTERIOR",wood:"MDF & WOOD"})[c]||"MD STUDIO";}
+function imageUrl(v){if(!v)return "";if(/^(data:|https?:\/\/|blob:)/i.test(v))return v;return "https://raw.githubusercontent.com/thebestf4467-hub/Diwdecor/main/"+v;}
+async function dbRequest(path,method="GET",payload){const response=await fetch(DB_URL+path+".json",{method,headers:payload?{"Content-Type":"application/json"}:undefined,body:payload?JSON.stringify(payload):undefined});if(!response.ok)throw new Error("Firebase "+response.status);return response.status===204?null:response.json();}
+function renderAdminList(){const list=$("adminWorksList"),actual=works.filter(x=>!x.sample);$("adminCount").textContent=String(actual.length);list.replaceChildren();if(!actual.length){list.innerHTML='<p class="admin-empty">لا توجد مشاريع محفوظة بعد. أضف أول مشروع من النموذج أعلاه.</p>';return;}actual.forEach(item=>{const row=document.createElement("div");row.className="admin-work-row";const thumb=document.createElement("img");thumb.src=imageUrl(item.image);thumb.alt="";const info=document.createElement("div");info.className="admin-work-info";const title=document.createElement("b");title.textContent=item.title||"";const sub=document.createElement("small");sub.textContent=categoryName(item.category);info.append(title,sub);const edit=document.createElement("button");edit.type="button";edit.textContent="تعديل";edit.addEventListener("click",()=>{$("workId").value=item.id;$("workTitle").value=item.title||"";$("workCategory").value=item.category||"interior";$("workDescription").value=item.description||"";$("workImageUrl").value=item.image?.startsWith("data:")?"":(item.image||"");selectedImageData=item.image?.startsWith("data:")?item.image:"";$("adminPreview").innerHTML='<img src="'+imageUrl(item.image)+'" alt="معاينة">';$("workSave").textContent="حفظ التعديلات";$("workTitle").focus();});const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="حذف";remove.addEventListener("click",async()=>{if(!confirm("حذف مشروع «"+item.title+"»؟"))return;try{await dbRequest(WORKS_PATH+"/"+item.id,"DELETE");await loadWorks();}catch(e){alert("تعذر حذف المشروع. تحقق من قواعد Firebase.");}});row.append(thumb,info,edit,remove);list.append(row);});}
+async function loadWorks(){const data=await dbRequest(WORKS_PATH);works=data?Object.entries(data).map(([id,v])=>({...v,id})).sort((a,b)=>(a.sortOrder??999)-(b.sortOrder??999)):[];renderAdminList();}
+function resetForm(){ $("workForm").reset();$("workId").value="";selectedImageData="";$("adminPreview").textContent="معاينة الصورة";$("workSave").textContent="حفظ المشروع";}
+function compressImage(file,maxWidth,quality){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=e=>{const img=new Image();img.onerror=reject;img.onload=()=>{const scale=Math.min(1,maxWidth/img.width),canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",quality));};img.src=e.target.result;};reader.readAsDataURL(file);});}
+$("adminLoginForm").addEventListener("submit",async e=>{e.preventDefault();const button=$("adminLoginButton"),pass=$("adminPassword").value;button.disabled=true;button.textContent="جاري التحقق…";try{if(!await verifyMDAdminPassword(pass))throw new Error("تعذر الدخول. تحقق من كلمة المرور.");ADMIN_PASSWORD=pass;$("adminLogin").hidden=true;$("adminDashboard").hidden=false;await loadWorks();}catch(err){$("adminLoginMessage").textContent=err.message||"تعذر تسجيل الدخول."; }finally{button.disabled=false;button.textContent="دخول إلى لوحة الإدارة";}});
+$("adminLogout").addEventListener("click",()=>{ADMIN_PASSWORD="";$("adminDashboard").hidden=true;$("adminLogin").hidden=false;$("adminPassword").value="";$("adminLoginMessage").textContent="";});
+$("workReset").addEventListener("click",resetForm);
+$("workImage").addEventListener("change",async()=>{const file=$("workImage").files?.[0];if(!file)return;try{selectedImageData=await compressImage(file,1400,.78);$("adminPreview").innerHTML='<img src="'+selectedImageData+'" alt="معاينة">';}catch(e){alert("تعذرت قراءة الصورة.");}});
+$("workImageUrl").addEventListener("input",()=>{if(!selectedImageData&&$("workImageUrl").value.trim())$("adminPreview").innerHTML='<img src="'+$("workImageUrl").value.trim().replace(/"/g,"&quot;")+'" alt="معاينة" onerror="this.parentElement.textContent=\'تعذر تحميل الصورة\'">';});
+$("workForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("workId").value,old=works.find(x=>x.id===id),title=$("workTitle").value.trim(),image=selectedImageData||$("workImageUrl").value.trim()||old?.image;if(!title||!image){alert("أدخل عنوان المشروع واختر صورة أو رابط صورة.");return;}const record={title,category:$("workCategory").value,description:$("workDescription").value.trim(),image,sortOrder:old?.sortOrder??Date.now(),updatedAt:Date.now(),createdAt:old?.createdAt??Date.now()},button=$("workSave");button.disabled=true;button.textContent="جارٍ الحفظ...";try{if(id)await dbRequest(WORKS_PATH+"/"+id,"PUT",record);else await dbRequest(WORKS_PATH,"POST",record);await loadWorks();resetForm();alert("تم حفظ المشروع.");}catch(err){alert("لم يتم الحفظ. تحقق من اتصال Firebase وقواعد Realtime Database.");console.error(err);}finally{button.disabled=false;button.textContent="حفظ المشروع";}});
+async function getMDPushToken(){if(!("Notification"in window))throw new Error("هذا المتصفح لا يدعم إشعارات الويب.");const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("لم يتم السماح بالإشعارات.");if(!window.firebase)throw new Error("تعذر تهيئة Firebase Messaging.");const config={apiKey:"AIzaSyB_Rj089s8Pwh5hrZjzAcki-gN7VL8JhB0",authDomain:"diwd-a7709.firebaseapp.com",databaseURL:DB_URL,projectId:"diwd-a7709",storageBucket:"diwd-a7709.firebasestorage.app",messagingSenderId:"190314181686",appId:"1:190314181686:web:97b7f8674522bdbb4d5497"};if(!firebase.apps.length)firebase.initializeApp(config);const registration=await navigator.serviceWorker.register("/firebase-messaging-sw.js",{updateViaCache:"none"});if(!(await firebase.messaging.isSupported()))throw new Error("خدمة الإشعارات غير مدعومة.");const messaging=firebase.messaging();const token=await messaging.getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:registration});if(!token)throw new Error("تعذر إنشاء رمز الإشعارات.");return token;}
+async function postMDGateway(payload){const response=await fetch(PUSH_URL,{method:"POST",mode:"cors",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(payload),cache:"no-store"});const raw=await response.text();let result;try{result=JSON.parse(raw);}catch(e){throw new Error("استجابة بوابة MD غير مفهومة.");}if(!response.ok||result.ok!==true)throw new Error(result.error||"تعذر إكمال الطلب.");return result;}
+function getMDPlatform(){return /iPhone|iPad|iPod/i.test(navigator.userAgent)?"ios":/Android/i.test(navigator.userAgent)?"android":"web";}
+$("mdRegisterAdmin").addEventListener("click",async()=>{try{const token=await getMDPushToken();await postMDGateway({action:"registerAdmin",password:ADMIN_PASSWORD,token,platform:getMDPlatform()});alert("تم إرسال طلب تسجيل هذا الهاتف كجهاز الإدارة.");}catch(e){alert(e.message||"تعذر تسجيل جهاز الإدارة.");}});
+$("mdSendPromo").addEventListener("click",async()=>{const title=$("mdPromoTitle").value.trim(),body=$("mdPromoBody").value.trim();if(!title||!body){alert("اكتب عنوان العرض وتفاصيله أولاً.");return;}try{await postMDGateway({action:"sendPromo",password:ADMIN_PASSWORD,title,body});alert("تم إرسال طلب الحملة إلى بوابة الإشعارات.");}catch(e){alert("تعذر إرسال طلب الحملة: "+(e.message||e));}});
 })();
