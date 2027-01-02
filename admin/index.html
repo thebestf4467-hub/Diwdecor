@@ -16,9 +16,10 @@
 <section class="admin-login" id="adminLogin">
 <span class="admin-kicker">MD STUDIO / CONTROL ROOM</span>
 <h1>تسجيل دخول الإدارة</h1>
-<p>أدخل كلمة مرور الإدارة الحالية للوصول إلى لوحة التحكم.</p>
+<p>سجّل الدخول باستخدام حساب الإدارة في Firebase.</p>
 <form id="adminLoginForm">
-<label>كلمة مرور الإدارة<input id="adminPassword" type="password" autocomplete="current-password" required></label>
+<label>البريد الإلكتروني<input id="adminEmail" type="email" inputmode="email" autocomplete="username" required></label>
+<label>كلمة المرور<input id="adminPassword" type="password" autocomplete="current-password" required></label>
 <button class="admin-save" type="submit" id="adminLoginButton">دخول إلى لوحة الإدارة</button>
 <p id="adminLoginMessage" role="status"></p>
 </form>
@@ -50,6 +51,7 @@
 </section>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <script src="admin.js?v=4"></script>
 </body></html>
