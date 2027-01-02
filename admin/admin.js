@@ -2,9 +2,6 @@
   "use strict";
   const ADMIN_UID = "hY0dakUGV8gcmDkn0yB0qCYW9s93";
   const DB_URL = "https://diwd-a7709-default-rtdb.firebaseio.com";
-  const PUSH_GATEWAY = "https://md-customer-codes.thebestf4467.workers.dev/";
-  const VAPID_KEY = "BL_cQd7DRtYCBhmcCC3PQ6lYF0vIVQPy-aCFuBbwuEgZ6LRXFTtRSYvmMfGzrzOGWb6rsTnqBHOs36lJ6Mv39kY";
-  let messaging = null, adminPushToken = "";
   const CONFIG = {
     apiKey: "AIzaSyB_Rj089s8Pwh5hrZjzAcki-gN7VL8JhB0",
     authDomain: "diwd-a7709.firebaseapp.com",
@@ -122,45 +119,11 @@
     }catch(error){message("formMessage",error.message,"error");}
     finally{button.disabled=false;if(!$("workId").value)button.textContent="حفظ المشروع";else button.textContent="حفظ التعديلات";}
   });
-
-  async function gateway(payload) {
-    const response = await fetch(PUSH_GATEWAY, {method:"POST", mode:"cors", headers:{"Content-Type":"text/plain;charset=UTF-8"}, body:JSON.stringify(payload), cache:"no-store"});
-    const raw = await response.text(); let data;
-    try { data = JSON.parse(raw); } catch (_) { throw new Error("استجابة بوابة الإشعارات غير مفهومة."); }
-    if (!response.ok || data.ok === false) throw new Error(data.error || ("فشل الطلب (" + response.status + ")."));
-    return data;
-  }
-  async function registerAdminDevice(user) {
-    const status = $("pushStatus");
-    if (!("Notification" in window) || !("serviceWorker" in navigator) || !firebase.messaging.isSupported()) {
-      status.textContent = "هذا المتصفح لا يدعم إشعارات الإدارة."; return;
-    }
-    const permission = await Notification.requestPermission();
-    if (permission !== "granted") { status.textContent = "لم يتم السماح بالإشعارات."; return; }
-    const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js", {updateViaCache:"none"});
-    messaging = firebase.messaging();
-    adminPushToken = await messaging.getToken({vapidKey:VAPID_KEY, serviceWorkerRegistration:registration});
-    if (!adminPushToken) throw new Error("تعذر إنشاء رمز إشعارات هذا الجهاز.");
-    const idToken = await user.getIdToken();
-    // The Worker must verify this Firebase ID token and the administrator UID.
-    await gateway({action:"registerAdmin", idToken, token:adminPushToken, platform:/iPhone|iPad/i.test(navigator.userAgent)?"ios":/Android/i.test(navigator.userAgent)?"android":"web"});
-    status.textContent = "تم تسجيل هذا الجهاز لاستقبال إشعارات الإدارة.";
-  }
-  $("sendPromoButton").addEventListener("click", async () => {
-    const title=$("promoTitle").value.trim(), body=$("promoBody").value.trim();
-    if(!title || !body){message("promoMessage","اكتب عنوان العرض وتفاصيله أولاً.","error");return;}
-    const user=auth.currentUser; if(!user){message("promoMessage","انتهت جلسة الدخول. سجّل الدخول مجدداً.","error");return;}
-    const button=$("sendPromoButton"); button.disabled=true; button.textContent="جاري الإرسال…";
-    try { await gateway({action:"sendPromo",idToken:await user.getIdToken(),title,body}); message("promoMessage","تم إرسال طلب العرض للمشتركين.","success"); }
-    catch(error){ message("promoMessage",error.message || "تعذر إرسال العرض.","error"); }
-    finally {button.disabled=false;button.textContent="إرسال العرض للمشتركين";}
-  });
-
   $("loginForm").addEventListener("submit",async event=>{
     event.preventDefault();const button=$("loginButton");button.disabled=true;button.textContent="جاري التحقق…";
     try{
       const credential=await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);
-      await requireAdmin(credential.user);showDashboard();await loadWorks();try{await registerAdminDevice(credential.user);}catch(pushError){$("pushStatus").textContent="تعذر تسجيل إشعارات الإدارة: "+pushError.message;}
+      await requireAdmin(credential.user);showDashboard();await loadWorks();
     }catch(error){showLogin(error.code==="auth/invalid-credential"?"البريد أو كلمة المرور غير صحيحين.":(error.message||"تعذر تسجيل الدخول."));}
     finally{button.disabled=false;button.textContent="دخول إلى لوحة الإدارة";}
   });
